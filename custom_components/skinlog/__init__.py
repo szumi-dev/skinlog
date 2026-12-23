@@ -1,0 +1,261 @@
+"""Skinlog: skincare products, shelf life, routine and travel planner for Home Assistant."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any
+
+import voluptuous as vol
+
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.typing import ConfigType
+from homeassistant.util import dt as dt_util
+
+from .const import DOMAIN, SIGNAL_UPDATED, URL_BASE, VERSION
+from .core import routine, trip as trips
+from .core.rules import ACID, AZELAIC, BENZOYL, RETINOID, SULFUR, VITAMIN_C
+from .engine import snapshot, trip_state
+from .store import SkinlogStore
+
+PLATFORMS = [Platform.SENSOR]
+
+CATEGORIES = ["cleanser", "toner", "serum", "moisturizer", "sunscreen", "mask", "extra", "other"]
+STATUSES = ["new", "open", "empty"]
+CLASSES = [ACID, RETINOID, AZELAIC, SULFUR, VITAMIN_C, BENZOYL]
+SLOTS = [routine.MORNING, routine.EVENING]
+EVENING_TYPES = [routine.REST, *[c for c in CLASSES if c != VITAMIN_C]]
+
+SET_PRODUCT_SCHEMA = vol.Schema(
+    {
+        vol.Required("config_entry_id"): cv.string,
+        vol.Required("product_id"): cv.slug,
+        vol.Required("name"): cv.string,
+        vol.Optional("brand", default=""): cv.string,
+        vol.Optional("category", default="other"): vol.In(CATEGORIES),
+        vol.Optional("status", default="new"): vol.In(STATUSES),
+        vol.Optional("opened"): vol.Any(None, cv.date),
+        vol.Optional("pao_months", default=0): vol.All(vol.Coerce(int), vol.Range(min=0, max=120)),
+        vol.Optional("best_before"): vol.Any(None, cv.date),
+        vol.Optional("age_unknown", default=False): cv.boolean,
+        vol.Optional("slots"): vol.All(cv.ensure_list, [vol.In(SLOTS)]),
+        vol.Optional("classes", default=[]): vol.All(cv.ensure_list, [vol.In(CLASSES)]),
+        vol.Optional("wait_minutes", default=0): vol.All(vol.Coerce(int), vol.Range(min=0, max=120)),
+    }
+)
+CFG = {vol.Required("config_entry_id"): cv.string}
+SET_RHYTHM_SCHEMA = vol.Schema({**CFG, vol.Optional("template"): vol.In(list(routine.TEMPLATES)),
+                                vol.Optional("sequence"): vol.All(cv.ensure_list, [vol.In(EVENING_TYPES)], vol.Length(min=1, max=14))})
+SET_PROFILE_SCHEMA = vol.Schema({**CFG, vol.Required("excluded_classes"): vol.All(cv.ensure_list, [vol.In(CLASSES)])})
+COMPLETE_SCHEMA = vol.Schema({**CFG, vol.Required("slot"): vol.In(SLOTS)})
+FEELING_SCHEMA = vol.Schema({**CFG, vol.Optional("feelings", default=[]): vol.All(cv.ensure_list, [vol.In(routine.FEELINGS)]),
+                             vol.Optional("note", default=""): vol.All(cv.string, vol.Length(max=200))})
+TRIP_SCHEMA = vol.Schema({**CFG, vol.Required("start"): cv.date, vol.Required("start_slot"): vol.In(SLOTS),
+                          vol.Required("end"): cv.date, vol.Required("end_slot"): vol.In(SLOTS),
+                          vol.Optional("active_classes", default=[]): vol.All(cv.ensure_list, [vol.In(trips.STRONG)])})
+TRIP_ITEM_SCHEMA = vol.Schema({**CFG, vol.Required("product_id"): cv.slug, vol.Required("where"): vol.In([trips.PACK, trips.THERE, trips.HOME])})
+PACKED_SCHEMA = vol.Schema({**CFG, vol.Required("product_id"): cv.slug})
+TIMER_SCHEMA = vol.Schema({**CFG, vol.Required("product_id"): cv.slug, vol.Optional("minutes"): vol.All(vol.Coerce(int), vol.Range(min=1, max=120))})
+DELETE_PRODUCT_SCHEMA = vol.Schema({vol.Required("config_entry_id"): cv.string, vol.Required("product_id"): cv.slug})
+
+
+@dataclass
+class SkinlogData:
+    store: SkinlogStore
+    timers: dict[str, dict[str, Any]] = field(default_factory=dict)  # product_id -> {"ends": iso, "cancel": callable}
+
+
+type SkinlogConfigEntry = ConfigEntry[SkinlogData]
+
+
+def _iso(value: date | None) -> str:
+    return value.isoformat() if value else ""
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the bundled card and the services (once for the whole domain)."""
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(URL_BASE, str(Path(__file__).parent / "frontend"), cache_headers=False)]
+    )
+    if "frontend" in hass.config.components:
+        for js in ("skinlog-card.js", "skinlog-routine-card.js", "skinlog-trip-card.js", "skinlog-dashboard-card.js"):
+            add_extra_js_url(hass, f"{URL_BASE}/{js}?v={VERSION}")
+
+    def _entry(call: ServiceCall) -> SkinlogConfigEntry:
+        entry = hass.config_entries.async_get_entry(call.data["config_entry_id"])
+        if entry is None or entry.domain != DOMAIN or not hasattr(entry, "runtime_data"):
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_profile")
+        return entry
+
+    async def set_product(call: ServiceCall) -> None:
+        entry = _entry(call)
+        d = call.data
+        entry.runtime_data.store.products[d["product_id"]] = {
+            "name": d["name"], "brand": d["brand"], "category": d["category"], "status": d["status"],
+            "opened": _iso(d.get("opened")), "pao_months": d["pao_months"],
+            "best_before": _iso(d.get("best_before")), "age_unknown": d["age_unknown"],
+            "slots": d["slots"] if "slots" in d else routine.default_slots(d["category"]),
+            "classes": d["classes"], "wait_minutes": d["wait_minutes"],
+        }
+        await entry.runtime_data.store.async_save()
+        async_dispatcher_send(hass, SIGNAL_UPDATED.format(entry.entry_id))
+
+    async def delete_product(call: ServiceCall) -> None:
+        entry = _entry(call)
+        entry.runtime_data.store.products.pop(call.data["product_id"], None)
+        await entry.runtime_data.store.async_save()
+        async_dispatcher_send(hass, SIGNAL_UPDATED.format(entry.entry_id))
+
+    hass.services.async_register(DOMAIN, "set_product", set_product, schema=SET_PRODUCT_SCHEMA)
+    hass.services.async_register(DOMAIN, "delete_product", delete_product, schema=DELETE_PRODUCT_SCHEMA)
+
+    async def _save(entry: SkinlogConfigEntry) -> None:
+        await entry.runtime_data.store.async_save()
+        async_dispatcher_send(hass, SIGNAL_UPDATED.format(entry.entry_id))
+
+    async def set_rhythm(call: ServiceCall) -> None:
+        entry = _entry(call)
+        seq = call.data.get("sequence") or routine.TEMPLATES.get(call.data.get("template", ""), None)
+        if not seq:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="rhythm_needed")
+        entry.runtime_data.store.rhythm.update({"sequence": list(seq), "position": 0})
+        await _save(entry)
+
+    async def set_profile(call: ServiceCall) -> None:
+        entry = _entry(call)
+        entry.runtime_data.store.profile["excluded_classes"] = sorted(set(call.data["excluded_classes"]))
+        await _save(entry)
+
+    async def complete_routine(call: ServiceCall) -> None:
+        entry = _entry(call)
+        store = entry.runtime_data.store
+        now = dt_util.now()
+        iso = now.date().isoformat()
+        slot = call.data["slot"]
+        if any(h.get("date") == iso and h.get("slot") == slot for h in store.history):
+            return  # already done today
+        info = snapshot(store, now)
+        entry_data = {"date": iso, "time": now.strftime("%H:%M"), "slot": slot}
+        if slot == routine.EVENING:
+            entry_data["evening_type"] = info["evening_type"]
+            if info["traveling"]:
+                store.trip["position"] = routine.advance(info["sequence"], info["position"], info["irritated"])
+            else:
+                store.rhythm["position"] = routine.advance(store.rhythm["sequence"], info["position"], info["irritated"])
+        store.history.append(entry_data)
+        await _save(entry)
+        hass.bus.async_fire(f"{DOMAIN}_routine_done", {"config_entry_id": entry.entry_id, **entry_data})
+
+    async def log_feeling(call: ServiceCall) -> None:
+        entry = _entry(call)
+        now = dt_util.now()
+        entry.runtime_data.store.feelings.append({"date": now.date().isoformat(), "time": now.strftime("%H:%M"),
+                                                  "feelings": call.data["feelings"], "note": call.data["note"]})
+        await _save(entry)
+
+    async def start_timer(call: ServiceCall) -> None:
+        entry = _entry(call)
+        pid = call.data["product_id"]
+        product = entry.runtime_data.store.products.get(pid)
+        minutes = call.data.get("minutes") or (product or {}).get("wait_minutes") or 0
+        if not product or minutes <= 0:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_wait_time")
+        timers = entry.runtime_data.timers
+        if pid in timers:
+            timers.pop(pid)["cancel"]()
+
+        @callback
+        def _done(_now: Any) -> None:
+            timers.pop(pid, None)
+            hass.bus.async_fire(f"{DOMAIN}_wait_finished", {"config_entry_id": entry.entry_id, "product_id": pid, "name": product["name"]})
+            async_dispatcher_send(hass, SIGNAL_UPDATED.format(entry.entry_id))
+
+        ends = dt_util.now() + timedelta(minutes=minutes)
+        timers[pid] = {"ends": ends.isoformat(), "cancel": async_call_later(hass, timedelta(minutes=minutes), _done)}
+        async_dispatcher_send(hass, SIGNAL_UPDATED.format(entry.entry_id))
+
+    async def cancel_timer(call: ServiceCall) -> None:
+        entry = _entry(call)
+        t = entry.runtime_data.timers.pop(call.data["product_id"], None)
+        if t:
+            t["cancel"]()
+            async_dispatcher_send(hass, SIGNAL_UPDATED.format(entry.entry_id))
+
+    async def set_trip(call: ServiceCall) -> None:
+        entry = _entry(call)
+        d = call.data
+        begin, finish = trips.window(d["start"], d["start_slot"], d["end"], d["end_slot"])
+        if finish <= begin:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="trip_dates")
+        store = entry.runtime_data.store
+        classes = list(d["active_classes"])
+        old = store.trip or {}
+        keep = old.get("items") and old.get("active_classes") == classes
+        store.data["trip"] = {"start": d["start"].isoformat(), "start_slot": d["start_slot"], "end": d["end"].isoformat(),
+                              "end_slot": d["end_slot"], "active_classes": classes,
+                              "items": old["items"] if keep else trips.suggest_items(store.products, classes),
+                              "packed": old.get("packed", []) if keep else [], "position": 0}
+        await _save(entry)
+
+    async def clear_trip(call: ServiceCall) -> None:
+        entry = _entry(call)
+        entry.runtime_data.store.data["trip"] = None
+        await _save(entry)
+
+    async def set_trip_item(call: ServiceCall) -> None:
+        entry = _entry(call)
+        store = entry.runtime_data.store
+        if not store.trip or call.data["product_id"] not in store.products:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_trip")
+        store.trip["items"][call.data["product_id"]] = call.data["where"]
+        await _save(entry)
+
+    async def toggle_packed(call: ServiceCall) -> None:
+        entry = _entry(call)
+        store = entry.runtime_data.store
+        if not store.trip:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_trip")
+        packed = set(store.trip.get("packed", []))
+        packed ^= {call.data["product_id"]}
+        store.trip["packed"] = sorted(packed)
+        await _save(entry)
+
+    hass.services.async_register(DOMAIN, "set_trip", set_trip, schema=TRIP_SCHEMA)
+    hass.services.async_register(DOMAIN, "clear_trip", clear_trip, schema=vol.Schema(CFG))
+    hass.services.async_register(DOMAIN, "set_trip_item", set_trip_item, schema=TRIP_ITEM_SCHEMA)
+    hass.services.async_register(DOMAIN, "toggle_packed", toggle_packed, schema=PACKED_SCHEMA)
+    hass.services.async_register(DOMAIN, "set_rhythm", set_rhythm, schema=SET_RHYTHM_SCHEMA)
+    hass.services.async_register(DOMAIN, "set_profile", set_profile, schema=SET_PROFILE_SCHEMA)
+    hass.services.async_register(DOMAIN, "complete_routine", complete_routine, schema=COMPLETE_SCHEMA)
+    hass.services.async_register(DOMAIN, "log_feeling", log_feeling, schema=FEELING_SCHEMA)
+    hass.services.async_register(DOMAIN, "start_timer", start_timer, schema=TIMER_SCHEMA)
+    hass.services.async_register(DOMAIN, "cancel_timer", cancel_timer, schema=TIMER_SCHEMA)
+    return True
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: SkinlogConfigEntry) -> bool:
+    store = SkinlogStore(hass, entry.entry_id)
+    await store.async_load()
+    entry.runtime_data = SkinlogData(store=store)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: SkinlogConfigEntry) -> bool:
+    for t in entry.runtime_data.timers.values():
+        t["cancel"]()
+    entry.runtime_data.timers.clear()
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: SkinlogConfigEntry) -> None:
+    """Delete the stored data when a profile is removed."""
+    await SkinlogStore(hass, entry.entry_id).async_remove()

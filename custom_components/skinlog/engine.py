@@ -1,0 +1,90 @@
+"""Combines stored data and the pure logic into one snapshot per profile (used by the sensors)."""
+from __future__ import annotations
+
+from datetime import date, datetime, timedelta
+from typing import Any
+
+from .core import routine, shelf, trip as trips
+from .store import SkinlogStore
+
+
+def _date(value: str | None) -> date | None:
+    try:
+        return date.fromisoformat(value) if value else None
+    except ValueError:
+        return None
+
+
+def evaluate_products(store: SkinlogStore, today: date) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    for pid, p in store.products.items():
+        st = shelf.evaluate(_date(p.get("opened")), int(p.get("pao_months") or 0), _date(p.get("best_before")),
+                            bool(p.get("age_unknown")), today)
+        out[pid] = {**p, "state": st.state, "expires": st.expires.isoformat() if st.expires else None, "days": st.days}
+    return out
+
+
+def latest_feelings(store: SkinlogStore, today: date) -> dict[str, Any] | None:
+    """Most recent skin-feeling entry from today or yesterday."""
+    for entry in reversed(store.feelings):
+        d = _date(entry.get("date"))
+        if d and d >= today - timedelta(days=1):
+            return entry
+        if d:
+            break
+    return None
+
+
+def trip_state(store: SkinlogStore, now: datetime) -> dict[str, Any]:
+    """none / planned / active plus everything needed to show and pack the trip."""
+    t = store.trip
+    if not t:
+        return {"state": "none"}
+    start, end = _date(t["start"]), _date(t["end"])
+    if not start or not end:
+        return {"state": "none"}
+    active = trips.is_active(now, start, t["start_slot"], end, t["end_slot"])
+    _, finish = trips.window(start, t["start_slot"], end, t["end_slot"])
+    products = evaluate_products(store, now.date())
+    evenings = trips.evening_count(start, t["start_slot"], end, t["end_slot"])
+    packing = trips.packing_list(products, t["items"], t["active_classes"], evenings)
+    packed = set(t.get("packed", []))
+    for e in packing["pack"]:
+        e["packed"] = e["product_id"] in packed
+    state = "active" if active else ("planned" if now.replace(tzinfo=None) < finish else "over")
+    return {"state": state, "start": t["start"], "start_slot": t["start_slot"], "end": t["end"], "end_slot": t["end_slot"],
+            "active_classes": t["active_classes"], "items": t["items"], "evenings": evenings, "packing": packing,
+            "sequence": trips.travel_sequence(t["active_classes"]), "position": int(t.get("position", 0))}
+
+
+def snapshot(store: SkinlogStore, now: datetime) -> dict[str, Any]:
+    today = now.date()
+    products = evaluate_products(store, today)
+    trip = trip_state(store, now)
+    travelling = trip["state"] == "active"
+    if travelling:
+        products = {pid: p for pid, p in products.items() if trip["items"].get(pid) in (trips.PACK, trips.THERE)}
+    excluded = frozenset(store.profile.get("excluded_classes") or [])
+    seq = list(trip["sequence"] if travelling else (store.rhythm.get("sequence") or [routine.REST]))
+    pos = (int(trip["position"]) if travelling else int(store.rhythm.get("position") or 0)) % len(seq)
+    feel = latest_feelings(store, today)
+    irritated = routine.is_irritated(feel.get("feelings", [])) if feel else False
+    etype = routine.current_type(seq, pos, irritated, excluded)
+    iso = today.isoformat()
+    done = {h["slot"] for h in store.history if h.get("date") == iso}
+    morning = routine.build_routine(products, routine.MORNING, routine.REST, excluded)
+    evening = routine.build_routine(products, routine.EVENING, etype, excluded)
+
+    def dump(r: routine.Routine) -> dict[str, Any]:
+        return {"steps": [{"product_id": s.product_id, "name": s.name, "category": s.category,
+                           "wait_minutes": s.wait_minutes, "warnings": s.warnings} for s in r.steps],
+                "warnings": r.warnings}
+
+    return {
+        "evening_type": etype, "next_type": routine.next_type(seq, pos, excluded), "sequence": seq, "position": pos,
+        "irritated": irritated, "feelings": feel.get("feelings", []) if feel else [],
+        "excluded_classes": sorted(excluded),
+        "morning": dump(morning), "evening": dump(evening),
+        "traveling": travelling,
+        "done_morning": routine.MORNING in done, "done_evening": routine.EVENING in done,
+    }

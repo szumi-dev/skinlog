@@ -1,0 +1,351 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Neues Skinlog-Profil",
+        "description": "Ein Profil pro Person. Jedes Profil hat eigene Produkte, Routine und einen eigenen Verlauf.",
+        "data": {
+          "name": "Name"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Ein Profil mit diesem Namen gibt es schon."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "shelf_life": {
+        "name": "Haltbarkeit"
+      },
+      "routine": {
+        "name": "Routine"
+      },
+      "trip": {
+        "name": "Reise"
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_profile": {
+      "message": "Dieses Skinlog-Profil gibt es nicht."
+    },
+    "rhythm_needed": {
+      "message": "Gib eine Vorlage oder eine Reihenfolge an."
+    },
+    "no_wait_time": {
+      "message": "Dieses Produkt hat keine Einwirkzeit. Lege zuerst Minuten fest."
+    },
+    "trip_dates": {
+      "message": "Das Ende darf nicht vor dem Start liegen."
+    },
+    "no_trip": {
+      "message": "Es ist keine Reise geplant."
+    }
+  },
+  "selector": {
+    "category": {
+      "options": {
+        "cleanser": "Reinigung",
+        "toner": "Toner",
+        "serum": "Serum",
+        "moisturizer": "Creme",
+        "sunscreen": "Sonnenschutz",
+        "mask": "Maske",
+        "extra": "Extra",
+        "other": "Sonstiges"
+      }
+    },
+    "status": {
+      "options": {
+        "new": "Neu (ungeöffnet)",
+        "open": "Offen",
+        "empty": "Leer"
+      }
+    },
+    "feeling": {
+      "options": {
+        "calm": "Ruhig",
+        "tight": "Spannt",
+        "burning": "Brennt",
+        "flaking": "Schuppt",
+        "itchy": "Juckt",
+        "new_pimples": "Neue Pickel",
+        "oily": "Ölig"
+      }
+    },
+    "active_class": {
+      "options": {
+        "exfoliating_acid": "Peeling-Säure",
+        "retinoid": "Retinoid",
+        "azelaic_acid": "Azelainsäure",
+        "sulfur": "Schwefel",
+        "vitamin_c": "Vitamin C",
+        "benzoyl_peroxide": "Benzoylperoxid",
+        "rest": "Ruhe"
+      }
+    },
+    "template": {
+      "options": {
+        "gentle": "Sanft (Säure, Ruhe, Retinoid, Ruhe)",
+        "balanced": "Ausgewogen (Säure, Azelain, Retinoid, Ruhe)",
+        "minimal": "Minimal (immer Ruhe)"
+      }
+    },
+    "slot": {
+      "options": {
+        "morning": "Morgen",
+        "evening": "Abend"
+      }
+    },
+    "where": {
+      "options": {
+        "pack": "Einpacken",
+        "there": "Schon vor Ort",
+        "home": "Bleibt zu Hause"
+      }
+    }
+  },
+  "services": {
+    "set_product": {
+      "name": "Produkt speichern",
+      "description": "Legt ein Produkt an oder ändert es, mit Öffnungsdatum und Haltbarkeit.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profil",
+          "description": "Das Profil, zu dem das Produkt gehört."
+        },
+        "product_id": {
+          "name": "Produkt-ID",
+          "description": "Eine kurze eindeutige ID (Buchstaben, Zahlen, Unterstrich)."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name des Produkts."
+        },
+        "brand": {
+          "name": "Marke",
+          "description": "Name der Marke."
+        },
+        "category": {
+          "name": "Kategorie",
+          "description": "Art des Produkts."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Ungeöffnet, offen oder leer."
+        },
+        "opened": {
+          "name": "Geöffnet am",
+          "description": "Datum, an dem das Produkt geöffnet wurde."
+        },
+        "pao_months": {
+          "name": "Monate nach dem Öffnen",
+          "description": "Die Zahl für die Haltbarkeit nach dem Öffnen von der Packung (0 = nicht gesetzt)."
+        },
+        "best_before": {
+          "name": "Mindesthaltbarkeit",
+          "description": "Aufgedrucktes Mindesthaltbarkeitsdatum."
+        },
+        "age_unknown": {
+          "name": "Öffnungsdatum unbekannt",
+          "description": "Für Produkte, die schon lange offen sind, ohne dass man das Datum kennt."
+        },
+        "slots": {
+          "name": "Verwendet",
+          "description": "Morgen- und/oder Abendroutine."
+        },
+        "classes": {
+          "name": "Wirkstoffe",
+          "description": "Wirkstoffklassen in diesem Produkt."
+        },
+        "wait_minutes": {
+          "name": "Einwirkzeit (Minuten)",
+          "description": "So lange warten, bevor der nächste Schritt kommt."
+        }
+      }
+    },
+    "delete_product": {
+      "name": "Produkt löschen",
+      "description": "Entfernt ein Produkt.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profil",
+          "description": "Das Profil, zu dem das Produkt gehört."
+        },
+        "product_id": {
+          "name": "Produkt-ID",
+          "description": "Das Produkt, das entfernt werden soll."
+        }
+      }
+    },
+    "set_rhythm": {
+      "name": "Abendrhythmus festlegen",
+      "description": "Wählt die Reihenfolge der Abendtypen (Wirkstoffklasse oder Ruhe). Beginnt wieder beim ersten.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profil",
+          "description": "Das Profil."
+        },
+        "template": {
+          "name": "Vorlage",
+          "description": "Fertiger Rhythmus."
+        },
+        "sequence": {
+          "name": "Reihenfolge",
+          "description": "Eigene Reihenfolge, ein Eintrag pro Abend."
+        }
+      }
+    },
+    "set_profile": {
+      "name": "Profil-Optionen",
+      "description": "Wirkstoffklassen, die diese Person meiden möchte. Keine medizinische Beratung.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profil",
+          "description": "Das Profil."
+        },
+        "excluded_classes": {
+          "name": "Ausgeschlossene Klassen",
+          "description": "Klassen, die nie in der Routine vorkommen."
+        }
+      }
+    },
+    "complete_routine": {
+      "name": "Routine erledigt",
+      "description": "Markiert die Morgen- oder Abendroutine als erledigt und schaltet nach einem Abend den Rhythmus weiter.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profil",
+          "description": "Das Profil."
+        },
+        "slot": {
+          "name": "Tageszeit",
+          "description": "Morgen oder Abend."
+        }
+      }
+    },
+    "log_feeling": {
+      "name": "Hautgefühl eintragen",
+      "description": "Speichert, wie sich die Haut anfühlt. Brennen, Schuppen oder Jucken schaltet auf einen Ruheabend.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profil",
+          "description": "Das Profil."
+        },
+        "feelings": {
+          "name": "Gefühle",
+          "description": "Aus der Liste wählen."
+        },
+        "note": {
+          "name": "Notiz",
+          "description": "Eigene Worte, nur im Verlauf gespeichert."
+        }
+      }
+    },
+    "start_timer": {
+      "name": "Einwirkzeit starten",
+      "description": "Startet die Einwirkzeit eines Produkts. Löst das Ereignis skinlog_wait_finished aus.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profil",
+          "description": "Das Profil."
+        },
+        "product_id": {
+          "name": "Produkt-ID",
+          "description": "Das Produkt."
+        },
+        "minutes": {
+          "name": "Minuten",
+          "description": "Überschreibt die Einwirkzeit des Produkts."
+        }
+      }
+    },
+    "cancel_timer": {
+      "name": "Einwirkzeit abbrechen",
+      "description": "Stoppt einen laufenden Timer.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profil",
+          "description": "Das Profil."
+        },
+        "product_id": {
+          "name": "Produkt-ID",
+          "description": "Das Produkt."
+        }
+      }
+    },
+    "set_trip": {
+      "name": "Reise planen",
+      "description": "Legt Datum und mitzunehmende Wirkstoffe fest. Auf der Reise gelten nur eingepackte Produkte und die vor Ort.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profil",
+          "description": "Das Profil."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Erster Tag."
+        },
+        "start_slot": {
+          "name": "Beginnt am",
+          "description": "Morgen oder Abend."
+        },
+        "end": {
+          "name": "Ende",
+          "description": "Letzter Tag."
+        },
+        "end_slot": {
+          "name": "Endet am",
+          "description": "Morgen oder Abend."
+        },
+        "active_classes": {
+          "name": "Wirkstoffe mitnehmen",
+          "description": "Welche Wirkstoffe du unterwegs willst."
+        }
+      }
+    },
+    "clear_trip": {
+      "name": "Reise löschen",
+      "description": "Entfernt die geplante Reise.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profil",
+          "description": "Das Profil."
+        }
+      }
+    },
+    "set_trip_item": {
+      "name": "Reise-Produkt festlegen",
+      "description": "Einpacken, ist schon vor Ort oder bleibt zu Hause.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profil",
+          "description": "Das Profil."
+        },
+        "product_id": {
+          "name": "Produkt-ID",
+          "description": "Das Produkt."
+        },
+        "where": {
+          "name": "Wo",
+          "description": "Einpacken, vor Ort oder zu Hause."
+        }
+      }
+    },
+    "toggle_packed": {
+      "name": "Packliste abhaken",
+      "description": "Markiert ein Produkt der Packliste als eingepackt oder nicht.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profil",
+          "description": "Das Profil."
+        },
+        "product_id": {
+          "name": "Produkt-ID",
+          "description": "Das Produkt."
+        }
+      }
+    }
+  }
+}

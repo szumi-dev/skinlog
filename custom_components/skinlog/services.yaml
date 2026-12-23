@@ -1,0 +1,235 @@
+set_product:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: skinlog
+    product_id:
+      required: true
+      example: my_serum
+      selector:
+        text:
+    name:
+      required: true
+      selector:
+        text:
+    brand:
+      selector:
+        text:
+    category:
+      default: other
+      selector:
+        select:
+          translation_key: category
+          options: [cleanser, toner, serum, moisturizer, sunscreen, mask, extra, other]
+    status:
+      default: new
+      selector:
+        select:
+          translation_key: status
+          options: [new, open, empty]
+    opened:
+      selector:
+        date:
+    pao_months:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 120
+          mode: box
+    best_before:
+      selector:
+        date:
+    age_unknown:
+      default: false
+      selector:
+        boolean:
+    slots:
+      selector:
+        select:
+          translation_key: slot
+          multiple: true
+          options: [morning, evening]
+    classes:
+      selector:
+        select:
+          translation_key: active_class
+          multiple: true
+          options: [exfoliating_acid, retinoid, azelaic_acid, sulfur, vitamin_c, benzoyl_peroxide]
+    wait_minutes:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 120
+          mode: box
+delete_product:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: skinlog
+    product_id:
+      required: true
+      selector:
+        text:
+set_rhythm:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: skinlog
+    template:
+      selector:
+        select:
+          translation_key: template
+          options: [gentle, balanced, minimal]
+    sequence:
+      selector:
+        select:
+          translation_key: active_class
+          multiple: true
+          options: [rest, exfoliating_acid, retinoid, azelaic_acid, sulfur, benzoyl_peroxide]
+set_profile:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: skinlog
+    excluded_classes:
+      required: true
+      selector:
+        select:
+          translation_key: active_class
+          multiple: true
+          options: [exfoliating_acid, retinoid, azelaic_acid, sulfur, vitamin_c, benzoyl_peroxide]
+complete_routine:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: skinlog
+    slot:
+      required: true
+      selector:
+        select:
+          translation_key: slot
+          options: [morning, evening]
+log_feeling:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: skinlog
+    feelings:
+      selector:
+        select:
+          translation_key: feeling
+          multiple: true
+          options: [calm, tight, burning, flaking, itchy, new_pimples, oily]
+    note:
+      selector:
+        text:
+start_timer:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: skinlog
+    product_id:
+      required: true
+      selector:
+        text:
+    minutes:
+      selector:
+        number:
+          min: 1
+          max: 120
+          mode: box
+cancel_timer:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: skinlog
+    product_id:
+      required: true
+      selector:
+        text:
+set_trip:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: skinlog
+    start:
+      required: true
+      selector:
+        date:
+    start_slot:
+      required: true
+      selector:
+        select:
+          translation_key: slot
+          options: [morning, evening]
+    end:
+      required: true
+      selector:
+        date:
+    end_slot:
+      required: true
+      selector:
+        select:
+          translation_key: slot
+          options: [morning, evening]
+    active_classes:
+      selector:
+        select:
+          translation_key: active_class
+          multiple: true
+          options: [exfoliating_acid, retinoid, azelaic_acid, sulfur, benzoyl_peroxide]
+clear_trip:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: skinlog
+set_trip_item:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: skinlog
+    product_id:
+      required: true
+      selector:
+        text:
+    where:
+      required: true
+      selector:
+        select:
+          translation_key: where
+          options: [pack, there, home]
+toggle_packed:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: skinlog
+    product_id:
+      required: true
+      selector:
+        text:

@@ -1,0 +1,351 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "New Skinlog profile",
+        "description": "One profile per person. Each profile has its own products, routine and history.",
+        "data": {
+          "name": "Name"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "A profile with this name already exists."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "shelf_life": {
+        "name": "Shelf life"
+      },
+      "routine": {
+        "name": "Routine"
+      },
+      "trip": {
+        "name": "Trip"
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_profile": {
+      "message": "This Skinlog profile does not exist."
+    },
+    "rhythm_needed": {
+      "message": "Give a template or a sequence."
+    },
+    "no_wait_time": {
+      "message": "This product has no wait time. Set minutes first."
+    },
+    "trip_dates": {
+      "message": "The end must not be before the start."
+    },
+    "no_trip": {
+      "message": "There is no trip planned."
+    }
+  },
+  "selector": {
+    "category": {
+      "options": {
+        "cleanser": "Cleanser",
+        "toner": "Toner",
+        "serum": "Serum",
+        "moisturizer": "Moisturizer",
+        "sunscreen": "Sunscreen",
+        "mask": "Mask",
+        "extra": "Extra",
+        "other": "Other"
+      }
+    },
+    "status": {
+      "options": {
+        "new": "New (sealed)",
+        "open": "Open",
+        "empty": "Empty"
+      }
+    },
+    "feeling": {
+      "options": {
+        "calm": "Calm",
+        "tight": "Tight",
+        "burning": "Burning",
+        "flaking": "Flaking",
+        "itchy": "Itchy",
+        "new_pimples": "New pimples",
+        "oily": "Oily"
+      }
+    },
+    "active_class": {
+      "options": {
+        "exfoliating_acid": "Exfoliating acid",
+        "retinoid": "Retinoid",
+        "azelaic_acid": "Azelaic acid",
+        "sulfur": "Sulfur",
+        "vitamin_c": "Vitamin C",
+        "benzoyl_peroxide": "Benzoyl peroxide",
+        "rest": "Rest"
+      }
+    },
+    "template": {
+      "options": {
+        "gentle": "Gentle (acid, rest, retinoid, rest)",
+        "balanced": "Balanced (acid, azelaic, retinoid, rest)",
+        "minimal": "Minimal (always rest)"
+      }
+    },
+    "slot": {
+      "options": {
+        "morning": "Morning",
+        "evening": "Evening"
+      }
+    },
+    "where": {
+      "options": {
+        "pack": "Pack",
+        "there": "Already there",
+        "home": "Leave at home"
+      }
+    }
+  },
+  "services": {
+    "set_product": {
+      "name": "Save product",
+      "description": "Creates or updates a product, including opening date and shelf life.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profile",
+          "description": "The profile the product belongs to."
+        },
+        "product_id": {
+          "name": "Product ID",
+          "description": "A short unique ID (letters, numbers, underscore)."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Product name."
+        },
+        "brand": {
+          "name": "Brand",
+          "description": "Brand name."
+        },
+        "category": {
+          "name": "Category",
+          "description": "Type of product."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Sealed, open or empty."
+        },
+        "opened": {
+          "name": "Opened on",
+          "description": "Date the product was opened."
+        },
+        "pao_months": {
+          "name": "Months after opening",
+          "description": "The period-after-opening number on the packaging (0 = not set)."
+        },
+        "best_before": {
+          "name": "Best before",
+          "description": "Printed best-before date."
+        },
+        "age_unknown": {
+          "name": "Opening date unknown",
+          "description": "Mark products you have used for a long time without knowing when they were opened."
+        },
+        "slots": {
+          "name": "Used in",
+          "description": "Morning and/or evening routine."
+        },
+        "classes": {
+          "name": "Active ingredients",
+          "description": "Ingredient classes in this product."
+        },
+        "wait_minutes": {
+          "name": "Wait time (minutes)",
+          "description": "How long to wait before the next step."
+        }
+      }
+    },
+    "delete_product": {
+      "name": "Delete product",
+      "description": "Removes a product.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profile",
+          "description": "The profile the product belongs to."
+        },
+        "product_id": {
+          "name": "Product ID",
+          "description": "The product to remove."
+        }
+      }
+    },
+    "set_rhythm": {
+      "name": "Set evening rhythm",
+      "description": "Chooses the sequence of evening types (an active class or rest). Restarts at the first.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profile",
+          "description": "The profile."
+        },
+        "template": {
+          "name": "Template",
+          "description": "Ready-made rhythm."
+        },
+        "sequence": {
+          "name": "Sequence",
+          "description": "Own sequence, one entry per evening."
+        }
+      }
+    },
+    "set_profile": {
+      "name": "Set profile options",
+      "description": "Ingredient classes this person wants to avoid. Not medical advice.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profile",
+          "description": "The profile."
+        },
+        "excluded_classes": {
+          "name": "Excluded classes",
+          "description": "Classes that are never part of the routine."
+        }
+      }
+    },
+    "complete_routine": {
+      "name": "Routine done",
+      "description": "Marks the morning or evening routine as done and moves the rhythm on after an evening.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profile",
+          "description": "The profile."
+        },
+        "slot": {
+          "name": "Time of day",
+          "description": "Morning or evening."
+        }
+      }
+    },
+    "log_feeling": {
+      "name": "Log skin feeling",
+      "description": "Saves how the skin feels. Burning, flaking or itching switches to a rest evening.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profile",
+          "description": "The profile."
+        },
+        "feelings": {
+          "name": "Feelings",
+          "description": "Pick from the list."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Your own words, saved to the history only."
+        }
+      }
+    },
+    "start_timer": {
+      "name": "Start wait timer",
+      "description": "Starts the wait time of a product. Fires the event skinlog_wait_finished.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profile",
+          "description": "The profile."
+        },
+        "product_id": {
+          "name": "Product ID",
+          "description": "The product."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "Overrides the product wait time."
+        }
+      }
+    },
+    "cancel_timer": {
+      "name": "Cancel wait timer",
+      "description": "Stops a running timer.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profile",
+          "description": "The profile."
+        },
+        "product_id": {
+          "name": "Product ID",
+          "description": "The product."
+        }
+      }
+    },
+    "set_trip": {
+      "name": "Plan trip",
+      "description": "Sets dates and the active ingredients to bring. While travelling only the packed items and the ones at the destination are used.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profile",
+          "description": "The profile."
+        },
+        "start": {
+          "name": "Start",
+          "description": "First day."
+        },
+        "start_slot": {
+          "name": "Starts in the",
+          "description": "Morning or evening."
+        },
+        "end": {
+          "name": "End",
+          "description": "Last day."
+        },
+        "end_slot": {
+          "name": "Ends in the",
+          "description": "Morning or evening."
+        },
+        "active_classes": {
+          "name": "Actives to bring",
+          "description": "Which actives you want while away."
+        }
+      }
+    },
+    "clear_trip": {
+      "name": "Delete trip",
+      "description": "Removes the planned trip.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profile",
+          "description": "The profile."
+        }
+      }
+    },
+    "set_trip_item": {
+      "name": "Set trip item",
+      "description": "Pack it, it is already there, or leave it at home.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profile",
+          "description": "The profile."
+        },
+        "product_id": {
+          "name": "Product ID",
+          "description": "The product."
+        },
+        "where": {
+          "name": "Where",
+          "description": "Pack, there or home."
+        }
+      }
+    },
+    "toggle_packed": {
+      "name": "Tick packing item",
+      "description": "Marks a packing-list item as packed or not.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Profile",
+          "description": "The profile."
+        },
+        "product_id": {
+          "name": "Product ID",
+          "description": "The product."
+        }
+      }
+    }
+  }
+}

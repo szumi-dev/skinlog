@@ -1,0 +1,18 @@
+{
+  "domain": "skinlog",
+  "name": "Skinlog",
+  "version": "0.2.0",
+  "config_flow": true,
+  "dependencies": [
+    "http"
+  ],
+  "documentation": "https://github.com/szumi-dev/skinlog",
+  "issue_tracker": "https://github.com/szumi-dev/skinlog/issues",
+  "codeowners": [],
+  "iot_class": "calculated",
+  "integration_type": "service",
+  "requirements": [],
+  "after_dependencies": [
+    "frontend"
+  ]
+}
