@@ -40,5 +40,12 @@ venv/bin/pip install pytest-homeassistant-custom-component
 venv/bin/python -m pytest -q
 ```
 
+## Transparency and disclaimer
+Skinlog was designed and written together with an AI assistant (Claude, by Anthropic). The maintainer decides what gets built and tests it in a real Home Assistant installation. AI-written code can contain mistakes, so please test before you rely on it.
+
+- Skinlog is **not medical advice**. Rules and suggestions about ingredients are general hints, not a diagnosis or treatment. See a dermatologist for skin problems, and always follow the instructions on your products.
+- Shelf-life values are guidelines. If smell, colour or texture change, stop using the product.
+- The software is provided "as is", without warranty (see the MIT license). It is in early development, so back up your Home Assistant before installing and expect changes between versions.
+
 ## License
 MIT
