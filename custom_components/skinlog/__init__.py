@@ -7,21 +7,23 @@ from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
+from aiohttp import ClientError
 
 from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant, ServiceCall, callback
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, SIGNAL_UPDATED, URL_BASE, VERSION
-from .core import routine, trip as trips
+from .core import obf, routine, trip as trips
 from .core.rules import ACID, AZELAIC, BENZOYL, RETINOID, SULFUR, VITAMIN_C
 from .engine import snapshot, trip_state
 from .store import SkinlogStore
@@ -63,6 +65,9 @@ TRIP_SCHEMA = vol.Schema({**CFG, vol.Required("start"): cv.date, vol.Required("s
                           vol.Optional("active_classes", default=[]): vol.All(cv.ensure_list, [vol.In(trips.STRONG)])})
 TRIP_ITEM_SCHEMA = vol.Schema({**CFG, vol.Required("product_id"): cv.slug, vol.Required("where"): vol.In([trips.PACK, trips.THERE, trips.HOME])})
 PACKED_SCHEMA = vol.Schema({**CFG, vol.Required("product_id"): cv.slug})
+LOOKUP_SCHEMA = vol.Schema({vol.Required("query"): vol.All(cv.string, vol.Strip, vol.Length(min=2, max=80))})
+OBF = "https://world.openbeautyfacts.org"
+OBF_FIELDS = "code,product_name,product_name_en,brands,categories,ingredients_text,ingredients_text_en"
 TIMER_SCHEMA = vol.Schema({**CFG, vol.Required("product_id"): cv.slug, vol.Optional("minutes"): vol.All(vol.Coerce(int), vol.Range(min=1, max=120))})
 DELETE_PRODUCT_SCHEMA = vol.Schema({vol.Required("config_entry_id"): cv.string, vol.Required("product_id"): cv.slug})
 
@@ -228,6 +233,28 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         store.trip["packed"] = sorted(packed)
         await _save(entry)
 
+    async def lookup_product(call: ServiceCall) -> ServiceResponse:
+        """Search Open Beauty Facts by barcode or name. Sends only the search text, nothing about the user."""
+        query = call.data["query"]
+        session = async_get_clientsession(hass)
+        headers = {"User-Agent": f"Skinlog/{VERSION} (Home Assistant integration)"}
+        try:
+            if query.replace(" ", "").isdigit() and 8 <= len(query.replace(" ", "")) <= 14:
+                url, params = f"{OBF}/api/v2/product/{query.replace(' ', '')}.json", {"fields": OBF_FIELDS}
+                async with session.get(url, params=params, headers=headers, timeout=10) as resp:
+                    data = await resp.json(content_type=None) if resp.status == 200 else {}
+                raw = [data["product"] | {"code": data.get("code", "")}] if data.get("product") else []
+            else:
+                params = {"search_terms": query, "search_simple": 1, "action": "process", "json": 1, "page_size": 8, "fields": OBF_FIELDS}
+                async with session.get(f"{OBF}/cgi/search.pl", params=params, headers=headers, timeout=10) as resp:
+                    data = await resp.json(content_type=None) if resp.status == 200 else {}
+                raw = data.get("products", [])
+        except (TimeoutError, ClientError, ValueError) as err:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="lookup_failed") from err
+        results = [r for r in (obf.normalize(p) for p in raw) if r]
+        return {"results": results[:8]}
+
+    hass.services.async_register(DOMAIN, "lookup_product", lookup_product, schema=LOOKUP_SCHEMA, supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN, "set_trip", set_trip, schema=TRIP_SCHEMA)
     hass.services.async_register(DOMAIN, "clear_trip", clear_trip, schema=vol.Schema(CFG))
     hass.services.async_register(DOMAIN, "set_trip_item", set_trip_item, schema=TRIP_ITEM_SCHEMA)

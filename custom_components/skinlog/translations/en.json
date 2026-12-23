@@ -41,6 +41,9 @@
     },
     "no_trip": {
       "message": "There is no trip planned."
+    },
+    "lookup_failed": {
+      "message": "Open Beauty Facts could not be reached. Try again later."
     }
   },
   "selector": {
@@ -344,6 +347,16 @@
         "product_id": {
           "name": "Product ID",
           "description": "The product."
+        }
+      }
+    },
+    "lookup_product": {
+      "name": "Look up product",
+      "description": "Searches Open Beauty Facts by barcode or name and suggests active-ingredient classes. Only the search text is sent.",
+      "fields": {
+        "query": {
+          "name": "Barcode or name",
+          "description": "A barcode (digits) or part of the product name."
         }
       }
     }

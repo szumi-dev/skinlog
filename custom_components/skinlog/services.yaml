@@ -233,3 +233,9 @@ toggle_packed:
       required: true
       selector:
         text:
+lookup_product:
+  fields:
+    query:
+      required: true
+      selector:
+        text:

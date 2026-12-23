@@ -206,3 +206,26 @@ async def test_trip_end_before_start_rejected(hass: HomeAssistant):
     entry = await _create_profile(hass)
     with pytest.raises(ServiceValidationError):
         await _svc(hass, entry, "set_trip", start=date(2026, 12, 23), start_slot="evening", end=date(2026, 12, 23), end_slot="morning")
+
+
+async def test_lookup_by_name_and_barcode(hass: HomeAssistant, aioclient_mock):
+    import pytest
+    from homeassistant.exceptions import HomeAssistantError
+
+    assert await async_setup_component(hass, "http", {})
+    assert await async_setup_component(hass, DOMAIN, {})
+    aioclient_mock.get("https://world.openbeautyfacts.org/cgi/search.pl", json={"products": [
+        {"code": "1", "product_name": "Blemish Cleanser", "brands": "CeraVe", "categories": "Face cleansers", "ingredients_text": "aqua, salicylic acid"},
+        {"code": "2", "product_name": "", "brands": "x"}]})
+    aioclient_mock.get("https://world.openbeautyfacts.org/api/v2/product/3337875597197.json", json={
+        "code": "3337875597197", "product": {"product_name": "Foaming Cleanser", "brands": "CeraVe", "ingredients_text": "aqua, niacinamide"}})
+    res = await hass.services.async_call(DOMAIN, "lookup_product", {"query": "cerave"}, blocking=True, return_response=True)
+    assert [r["name"] for r in res["results"]] == ["Blemish Cleanser"] and res["results"][0]["classes"] == ["exfoliating_acid"]
+    res = await hass.services.async_call(DOMAIN, "lookup_product", {"query": "3337875597197"}, blocking=True, return_response=True)
+    assert res["results"][0]["barcode"] == "3337875597197" and res["results"][0]["classes"] == []
+    ua = aioclient_mock.mock_calls[0][3]["User-Agent"]
+    assert ua.startswith("Skinlog/") and "@" not in ua
+    aioclient_mock.clear_requests()
+    aioclient_mock.get("https://world.openbeautyfacts.org/cgi/search.pl", exc=TimeoutError)
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(DOMAIN, "lookup_product", {"query": "cerave"}, blocking=True, return_response=True)
