@@ -13,10 +13,20 @@ const SRT = {
     feelings: { calm: 'Calm', tight: 'Tight', burning: 'Burning', flaking: 'Flaking', itchy: 'Itchy', new_pimples: 'New pimples', oily: 'Oily' }, saved: 'Saved' },
 };
 class SkinlogRoutineCard extends HTMLElement {
-  setConfig(c) { if (!c.entity) throw new Error('entity is required'); this._c = c; this._tab = null; this._sel = []; this._key = null; }
+  setConfig(c) { this._c = c; this._tab = null; this._sel = []; this._key = null; }
   static getStubConfig() { return { entity: '' }; }
   getCardSize() { return 6; }
-  set hass(h) {
+  // No entity configured: use the first Skinlog sensor of the right kind (several profiles: set `entity`).
+  _auto(h) {
+    if (this._c.entity && h.states[this._c.entity]) return true;
+    const all = Object.values(h.states).filter(s => s.entity_id.startsWith('sensor.skinlog_') && s.attributes.entry_id);
+    const m = all.find(s => (a => 'morning' in a)(s.attributes));
+    if (!m) return false;
+    this._c = { ...this._c, entity: m.entity_id };
+    if ('products' in this._c && !this._c.products) { const p = all.find(s => s.attributes.entry_id === m.attributes.entry_id && 'products' in s.attributes); if (p) this._c.products = p.entity_id; }
+    return true;
+  }
+  set hass(h) { if (!this._auto(h)) return;
     this._h = h; const s = h.states[this._c.entity];
     const k = JSON.stringify([s && s.state, s && s.attributes, h.language]);
     if (!this.shadowRoot || k !== this._key) { this._key = k; this._draw(); }

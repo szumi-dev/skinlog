@@ -32,7 +32,7 @@ def suggest_classes(ingredients: str | None) -> list[str]:
 
 _CATEGORY_HINTS = (
     ("sunscreen", ("sunscreen", "sun care", "solaire", "sonnenschutz", "spf")),
-    ("cleanser", ("cleanser", "cleansing", "face wash", "soaps", "reinigung", "nettoyant")),
+    ("cleanser", ("cleanser", "cleansing", "face wash", "foaming", "soaps", "reinigung", "reinigings", "nettoyant", "moussant", "waschgel", "wash gel")),
     ("toner", ("toner", "tonic", "lotions")),
     ("mask", ("mask", "masque")),
     ("serum", ("serum", "ampoule", "essence")),

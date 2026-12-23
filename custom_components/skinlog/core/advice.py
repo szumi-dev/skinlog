@@ -39,15 +39,17 @@ def present(products: dict[str, dict[str, Any]]) -> tuple[set[str], set[str]]:
     return cats, classes
 
 
-def suggest(concerns: list[str], products: dict[str, dict[str, Any]], excluded: frozenset[str] = frozenset(),
-            irritated: bool = False) -> dict[str, Any] | None:
-    """One suggestion: {"kind": "category"|"class", "key": ..., "concern": ...} or None."""
+def suggest_all(concerns: list[str], products: dict[str, dict[str, Any]], excluded: frozenset[str] = frozenset(),
+                irritated: bool = False) -> list[dict[str, Any]]:
+    """One suggestion per chosen concern: [{"kind": "category"|"class", "key": ..., "concern": ...}]. Empty if none."""
     if irritated:
-        return None  # irritated skin: no new actives, rest first
+        return []  # irritated skin: no new actives, rest first
     cats, classes = present(products)
     chosen = [c for c in concerns if c in CONCERNS]
     sensitive = "dry_sensitive" in chosen
     plan = [(c, PRIORITY[c]) for c in chosen] or [(UNKNOWN, GENERAL)]
+    out: list[dict[str, Any]] = []
+    used: set[tuple[str, str]] = set()
     for concern, steps in plan:
         for kind, key in steps:
             if kind == "class":
@@ -61,5 +63,16 @@ def suggest(concerns: list[str], products: dict[str, dict[str, Any]], excluded: 
                     continue
             elif key in cats:
                 continue
-            return {"kind": kind, "key": key, "concern": concern}
-    return None
+            if (kind, key) in used:
+                continue  # already suggested for another concern
+            used.add((kind, key))
+            out.append({"kind": kind, "key": key, "concern": concern})
+            break
+    return out
+
+
+def suggest(concerns: list[str], products: dict[str, dict[str, Any]], excluded: frozenset[str] = frozenset(),
+            irritated: bool = False) -> dict[str, Any] | None:
+    """The first suggestion only, or None."""
+    found = suggest_all(concerns, products, excluded, irritated)
+    return found[0] if found else None

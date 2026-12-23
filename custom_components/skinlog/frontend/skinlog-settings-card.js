@@ -11,10 +11,20 @@ const SST = {
 const SSE = ['rest', 'exfoliating_acid', 'retinoid', 'azelaic_acid', 'sulfur', 'benzoyl_peroxide'];
 const SSX = ['exfoliating_acid', 'retinoid', 'azelaic_acid', 'sulfur', 'vitamin_c', 'benzoyl_peroxide', 'brightening', 'hydroquinone', 'bakuchiol'];
 class SkinlogSettingsCard extends HTMLElement {
-  setConfig(c) { if (!c.entity) throw new Error('entity is required'); this._c = c; this._seq = null; this._key = null; }
+  setConfig(c) { this._c = c; this._seq = null; this._key = null; }
   static getStubConfig() { return { entity: '' }; }
   getCardSize() { return 5; }
-  set hass(h) { this._h = h; const s = h.states[this._c.entity]; const k = JSON.stringify([s && s.attributes.sequence, s && s.attributes.excluded_classes, h.language]); if (!this.shadowRoot || k !== this._key) { this._key = k; this._seq = null; this._draw(); } }
+  // No entity configured: use the first Skinlog sensor of the right kind (several profiles: set `entity`).
+  _auto(h) {
+    if (this._c.entity && h.states[this._c.entity]) return true;
+    const all = Object.values(h.states).filter(s => s.entity_id.startsWith('sensor.skinlog_') && s.attributes.entry_id);
+    const m = all.find(s => (a => 'morning' in a)(s.attributes));
+    if (!m) return false;
+    this._c = { ...this._c, entity: m.entity_id };
+    if ('products' in this._c && !this._c.products) { const p = all.find(s => s.attributes.entry_id === m.attributes.entry_id && 'products' in s.attributes); if (p) this._c.products = p.entity_id; }
+    return true;
+  }
+  set hass(h) { if (!this._auto(h)) return; this._h = h; const s = h.states[this._c.entity]; const k = JSON.stringify([s && s.attributes.sequence, s && s.attributes.excluded_classes, h.language]); if (!this.shadowRoot || k !== this._key) { this._key = k; this._seq = null; this._draw(); } }
   _T() { return SST[((this._h && this._h.language) || 'en').startsWith('de') ? 'de' : 'en']; }
   _call(svc, d) { this._h.callService('skinlog', svc, { config_entry_id: this._h.states[this._c.entity].attributes.entry_id, ...d }); }
   _draw() {

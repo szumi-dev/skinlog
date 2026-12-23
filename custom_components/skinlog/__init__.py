@@ -63,7 +63,7 @@ FEELING_SCHEMA = vol.Schema({**CFG, vol.Optional("feelings", default=[]): vol.Al
                              vol.Optional("note", default=""): vol.All(cv.string, vol.Length(max=200))})
 TRIP_SCHEMA = vol.Schema({**CFG, vol.Required("start"): cv.date, vol.Required("start_slot"): vol.In(SLOTS),
                           vol.Required("end"): cv.date, vol.Required("end_slot"): vol.In(SLOTS),
-                          vol.Optional("active_classes", default=[]): vol.All(cv.ensure_list, [vol.In(trips.STRONG)])})
+                          vol.Optional("active_classes"): vol.All(cv.ensure_list, [vol.In(trips.STRONG)])})
 TRIP_ITEM_SCHEMA = vol.Schema({**CFG, vol.Required("product_id"): cv.slug, vol.Required("where"): vol.In([trips.PACK, trips.THERE, trips.HOME])})
 PACKED_SCHEMA = vol.Schema({**CFG, vol.Required("product_id"): cv.slug})
 LOOKUP_SCHEMA = vol.Schema({vol.Required("query"): vol.All(cv.string, vol.Strip, vol.Length(min=2, max=80))})
@@ -92,7 +92,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         [StaticPathConfig(URL_BASE, str(Path(__file__).parent / "frontend"), cache_headers=False)]
     )
     if "frontend" in hass.config.components:
-        for js in ("skinlog-card.js", "skinlog-routine-card.js", "skinlog-trip-card.js", "skinlog-settings-card.js", "skinlog-profile-card.js", "skinlog-dashboard-card.js"):
+        for js in ("skinlog-card.js", "skinlog-routine-card.js", "skinlog-guide-card.js", "skinlog-trip-card.js", "skinlog-settings-card.js", "skinlog-profile-card.js", "skinlog-dashboard-card.js"):
             add_extra_js_url(hass, f"{URL_BASE}/{js}?v={VERSION}")
 
     def _entry(call: ServiceCall) -> SkinlogConfigEntry:
@@ -207,12 +207,18 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         if finish <= begin:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="trip_dates")
         store = entry.runtime_data.store
-        classes = list(d["active_classes"])
+        from_plan = "active_classes" not in d  # default: the actives follow the rhythm
+        classes = [] if from_plan else list(d["active_classes"])
         old = store.trip or {}
-        keep = old.get("items") and old.get("active_classes") == classes
+        if from_plan:
+            keep = bool(old.get("from_plan"))
+            items = trips.suggest_items(store.products, [])
+        else:
+            keep = bool(old.get("items")) and not old.get("from_plan") and old.get("active_classes") == classes
+            items = old["items"] if keep else trips.suggest_items(store.products, classes)
         store.data["trip"] = {"start": d["start"].isoformat(), "start_slot": d["start_slot"], "end": d["end"].isoformat(),
-                              "end_slot": d["end_slot"], "active_classes": classes,
-                              "items": old["items"] if keep else trips.suggest_items(store.products, classes),
+                              "end_slot": d["end_slot"], "active_classes": classes, "from_plan": from_plan,
+                              "items": items, "manual": old.get("manual", {}) if from_plan and keep else {},
                               "packed": old.get("packed", []) if keep else [], "position": 0}
         await _save(entry)
 
@@ -227,6 +233,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         if not store.trip or call.data["product_id"] not in store.products:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_trip")
         store.trip["items"][call.data["product_id"]] = call.data["where"]
+        if store.trip.get("from_plan"):
+            store.trip.setdefault("manual", {})[call.data["product_id"]] = call.data["where"]
         await _save(entry)
 
     async def toggle_packed(call: ServiceCall) -> None:

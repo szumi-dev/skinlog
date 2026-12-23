@@ -246,10 +246,21 @@ async def test_concerns_from_setup_and_advice(hass: HomeAssistant):
     await _svc(hass, entry, "set_product", product_id="cream", name="Cream", category="moisturizer")
     await _svc(hass, entry, "set_product", product_id="spf", name="SPF", category="sunscreen")
     st = hass.states.get("sensor.skinlog_ben_routine")
-    assert st.attributes["advice"] is None  # basics complete, nothing to add without concerns
+    assert st.attributes["advice"] == []  # basics complete, nothing to add without concerns
     await _svc(hass, entry, "set_profile", concerns=["acne"])
     st = hass.states.get("sensor.skinlog_ben_routine")
     assert st.attributes["concerns"] == ["acne"]
-    assert st.attributes["advice"] == {"kind": "class", "key": "exfoliating_acid", "concern": "acne"}
+    assert st.attributes["advice"] == [{"kind": "class", "key": "exfoliating_acid", "concern": "acne"}]
     await _svc(hass, entry, "set_profile", excluded_classes=["exfoliating_acid"])
-    assert hass.states.get("sensor.skinlog_ben_routine").attributes["advice"]["key"] == "azelaic_acid"
+    assert hass.states.get("sensor.skinlog_ben_routine").attributes["advice"][0]["key"] == "azelaic_acid"
+
+
+async def test_trip_follows_rhythm_by_default(hass: HomeAssistant):
+    entry = await _create_profile(hass)
+    await _seed(hass, entry)
+    await _svc(hass, entry, "set_rhythm", sequence=["exfoliating_acid", "rest"])
+    await _svc(hass, entry, "set_trip", start=date(2026, 12, 23), start_slot="evening", end=date(2026, 12, 25), end_slot="morning")
+    st = hass.states.get("sensor.skinlog_anna_trip")
+    assert st.attributes["sequence"] == ["exfoliating_acid", "rest"]
+    names = {e["product_id"]: e.get("evenings") for e in st.attributes["packing"]["pack"]}
+    assert names.get("bha") == 1

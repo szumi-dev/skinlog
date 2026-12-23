@@ -47,14 +47,21 @@ def trip_state(store: SkinlogStore, now: datetime) -> dict[str, Any]:
     _, finish = trips.window(start, t["start_slot"], end, t["end_slot"])
     products = evaluate_products(store, now.date())
     evenings = trips.evening_count(start, t["start_slot"], end, t["end_slot"])
-    packing = trips.packing_list(products, t["items"], t["active_classes"], evenings)
+    plan = None
+    classes, items = t["active_classes"], t["items"]
+    if t.get("from_plan"):  # default: take the actives from the rhythm for exactly these evenings
+        excl = frozenset(store.profile.get("excluded_classes") or [])
+        plan = trips.plan_sequence(store.rhythm.get("sequence") or [], int(store.rhythm.get("position") or 0), evenings, excl)
+        classes = trips.plan_classes(plan)
+        items = {**trips.suggest_items(products, classes), **t.get("manual", {})}
+    packing = trips.packing_list(products, items, classes, evenings, plan)
     packed = set(t.get("packed", []))
     for e in packing["pack"]:
         e["packed"] = e["product_id"] in packed
     state = "active" if active else ("planned" if now.replace(tzinfo=None) < finish else "over")
     return {"state": state, "start": t["start"], "start_slot": t["start_slot"], "end": t["end"], "end_slot": t["end_slot"],
-            "active_classes": t["active_classes"], "items": t["items"], "evenings": evenings, "packing": packing,
-            "sequence": trips.travel_sequence(t["active_classes"]), "position": int(t.get("position", 0))}
+            "active_classes": classes, "from_plan": bool(t.get("from_plan")), "items": items, "evenings": evenings, "packing": packing,
+            "sequence": trips.travel_sequence(classes, plan), "position": int(t.get("position", 0))}
 
 
 def snapshot(store: SkinlogStore, now: datetime) -> dict[str, Any]:
@@ -83,7 +90,7 @@ def snapshot(store: SkinlogStore, now: datetime) -> dict[str, Any]:
 
     concerns = list(store.profile.get("concerns") or [advice.UNKNOWN])
     return {
-        "concerns": concerns, "advice": advice.suggest(concerns, products_all, excluded, irritated),
+        "concerns": concerns, "advice": advice.suggest_all(concerns, products_all, excluded, irritated),
         "evening_type": etype, "next_type": routine.next_type(seq, pos, excluded), "sequence": seq, "position": pos,
         "irritated": irritated, "feelings": feel.get("feelings", []) if feel else [],
         "excluded_classes": sorted(excluded),

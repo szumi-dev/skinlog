@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from .routine import REST
+from .routine import REST, effective_sequence
 
 MORNING, EVENING = "morning", "evening"
 PACK, THERE, HOME = "pack", "there", "home"
@@ -37,8 +37,25 @@ def evening_count(start: date, start_slot: str, end: date, end_slot: str) -> int
     return days if end_slot == EVENING else days - 1
 
 
-def travel_sequence(active_classes: list[str]) -> list[str]:
-    """While travelling: the chosen actives, then a rest evening."""
+def plan_sequence(rhythm: list[str], position: int, evenings: int, excluded: frozenset[str] = frozenset()) -> list[str]:
+    """The evenings of the trip exactly as the rhythm plans them, starting at the current rhythm position."""
+    seq = effective_sequence(rhythm or [REST], excluded)
+    return [seq[(position + i) % len(seq)] for i in range(max(evenings, 0))] or [REST]
+
+
+def plan_classes(plan: list[str]) -> list[str]:
+    """Strong actives that occur in the planned evenings, in order of appearance."""
+    out: list[str] = []
+    for t in plan:
+        if t in STRONG and t not in out:
+            out.append(t)
+    return out
+
+
+def travel_sequence(active_classes: list[str], plan: list[str] | None = None) -> list[str]:
+    """While travelling: the planned evenings, or else the chosen actives followed by a rest evening."""
+    if plan:
+        return list(plan)
     seq = [c for c in active_classes if c in STRONG]
     return seq + [REST]
 
@@ -61,9 +78,9 @@ def suggest_items(products: dict[str, dict[str, Any]], active_classes: list[str]
 
 
 def packing_list(products: dict[str, dict[str, Any]], items: dict[str, str], active_classes: list[str],
-                 evenings: int) -> dict[str, list[dict[str, Any]]]:
+                 evenings: int, plan: list[str] | None = None) -> dict[str, list[dict[str, Any]]]:
     """pack: what to take (with the number of evenings for actives); there: already at the destination."""
-    seq = travel_sequence(active_classes)
+    seq = travel_sequence(active_classes, plan)
     counts = {t: 0 for t in seq}
     for i in range(evenings):
         counts[seq[i % len(seq)]] += 1

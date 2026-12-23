@@ -35,3 +35,11 @@ def test_sensitive_gets_gentle_alternative_and_exclusions_respected():
 def test_no_suggestion_when_irritated_and_never_hydroquinone():
     assert a.suggest(["acne"], P, irritated=True) is None
     assert all(a.suggest(c, P) is None or a.suggest(c, P)["key"] != "hydroquinone" for c in (["pigmentation"], ["aging"]))
+
+
+def test_one_suggestion_per_concern_without_duplicates():
+    out = a.suggest_all(["acne", "pigmentation", "aging"], P)
+    assert [(o["concern"], o["key"]) for o in out] == [("acne", "exfoliating_acid"), ("pigmentation", "azelaic_acid"), ("aging", "retinoid")]
+    both = a.suggest_all(["pigmentation", "aging"], {"w": P["w"], "c": P["c"]})
+    assert [o["key"] for o in both] == ["sunscreen", "retinoid"]  # sunscreen is not repeated for aging
+    assert a.suggest_all(["acne"], P, irritated=True) == []

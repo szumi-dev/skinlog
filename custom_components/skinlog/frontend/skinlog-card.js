@@ -1,14 +1,14 @@
 // Skinlog card: products with shelf life. Tap a product to edit it, "+" adds one.
 // Config: {type: custom:skinlog-card, entity: sensor.skinlog_<profile>_shelf_life}
 const SLT = {
-  de: { title: 'Skinlog', expired: 'abgelaufen', soon: 'bald', ok: 'ok', none: 'keine Angabe', unknown: 'Alter unbekannt', left: d => `noch ${d} ${d === 1 ? 'Tag' : 'Tage'}`, ago: d => `seit ${-d} ${-d === 1 ? 'Tag' : 'Tagen'}`,
+  de: { title: 'Produkte', expired: 'abgelaufen', soon: 'bald', ok: 'ok', none: 'keine Angabe', unknown: 'Alter unbekannt', left: d => `noch ${d} ${d === 1 ? 'Tag' : 'Tage'}`, ago: d => `seit ${-d} ${-d === 1 ? 'Tag' : 'Tagen'}`,
     opened: 'Geöffnet', today: 'Heute', agoM: n => n >= 12 && n % 12 === 0 ? `vor ${n / 12} ${n === 12 ? 'Jahr' : 'Jahren'}` : n === 18 ? 'vor 1,5 Jahren' : `vor ${n} ${n === 1 ? 'Monat' : 'Monaten'}`, dk: "Weiß ich nicht", date: 'Datum', pao: 'Haltbarkeit nach dem Öffnen', other: 'Anderer Wert (Monate)', mo: n => `${n} Mon.`, bb: 'Mindesthaltbarkeit (optional)',
-    save: 'Speichern', del: 'Löschen', close: 'Schließen', empty: 'Noch keine Produkte. Tippe auf „Produkt hinzufügen“.', add: 'Produkt hinzufügen', name: 'Name', cat: 'Art', find: 'Produkt suchen (Barcode oder Name)', go: 'Suchen', searching: 'Suche läuft ...', nores: 'Nichts gefunden. Du kannst das Produkt selbst eintragen.', fail: 'Suche nicht erreichbar.', sug: 'Vorschlag aus Open Beauty Facts. Tippe die passenden Wirkstoffe an.', noing: 'Keine Zutaten gefunden. Bitte Wirkstoffe selbst wählen.', sugNote: 'Gestrichelt = Vorschlag', slots: 'Verwendet in der', morning: 'Morgenroutine', evening: 'Abendroutine', actives: 'Wirkstoffe (falls enthalten)', wait: 'Einwirkzeit', waitNone: 'Keine', waitM: n => `${n} Min.`,
+    save: 'Speichern', del: 'Löschen', close: 'Schließen', empty: 'Noch keine Produkte. Tippe auf „Produkt hinzufügen“.', add: 'Produkt hinzufügen', name: 'Name', cat: 'Art', find: 'Produkt suchen (Barcode oder Name)', scan: 'Foto vom Strichcode', noCode: 'Strichcode nicht erkannt. Näher ran, mehr Licht.', reading: 'Lese Strichcode ...', go: 'Suchen', searching: 'Suche läuft ...', nores: 'Nichts gefunden. Du kannst das Produkt selbst eintragen.', fail: 'Suche nicht erreichbar.', sug: 'Vorschlag aus Open Beauty Facts. Tippe die passenden Wirkstoffe an.', noing: 'Keine Zutaten gefunden. Bitte Wirkstoffe selbst wählen.', sugNote: 'Gestrichelt = Vorschlag', slots: 'Verwendet in der', morning: 'Morgenroutine', evening: 'Abendroutine', actives: 'Wirkstoffe (falls enthalten)', wait: 'Einwirkzeit', waitNone: 'Keine', waitM: n => `${n} Min.`,
     classes: { exfoliating_acid: 'Peeling-Säure', retinoid: 'Retinoid', azelaic_acid: 'Azelainsäure', sulfur: 'Schwefel', vitamin_c: 'Vitamin C', benzoyl_peroxide: 'Benzoylperoxid', brightening: 'Aufhellend', hydroquinone: 'Hydrochinon', bakuchiol: 'Bakuchiol', care: 'Pflege' }, until: d => `bis ${d}`, note: 'Richtwerte. Ändern sich Geruch, Farbe oder Konsistenz, nicht mehr benutzen.', sum: (a, b) => `${a} abgelaufen · ${b} bald`, allgood: 'Alles im grünen Bereich',
     cats: { cleanser: 'Reinigung', toner: 'Toner', serum: 'Serum', moisturizer: 'Creme', sunscreen: 'Sonnenschutz', mask: 'Maske', extra: 'Extra', other: 'Sonstiges' } },
-  en: { title: 'Skinlog', expired: 'expired', soon: 'soon', ok: 'ok', none: 'not set', unknown: 'age unknown', left: d => `${d} ${d === 1 ? 'day' : 'days'} left`, ago: d => `${-d} ${-d === 1 ? 'day' : 'days'} ago`,
+  en: { title: 'Products', expired: 'expired', soon: 'soon', ok: 'ok', none: 'not set', unknown: 'age unknown', left: d => `${d} ${d === 1 ? 'day' : 'days'} left`, ago: d => `${-d} ${-d === 1 ? 'day' : 'days'} ago`,
     opened: 'Opened', today: 'Today', agoM: n => n >= 12 && n % 12 === 0 ? `${n / 12} ${n === 12 ? 'year' : 'years'} ago` : n === 18 ? '1.5 years ago' : `${n} ${n === 1 ? 'month' : 'months'} ago`, dk: "Don't know", date: 'Date', pao: 'Period after opening', other: 'Other value (months)', mo: n => `${n} mo.`, bb: 'Best before (optional)',
-    save: 'Save', del: 'Delete', close: 'Close', empty: 'No products yet. Tap "Add product".', add: 'Add product', name: 'Name', cat: 'Type', find: 'Find product (barcode or name)', go: 'Search', searching: 'Searching ...', nores: 'Nothing found. You can enter the product yourself.', fail: 'Search not reachable.', sug: 'Suggestion from Open Beauty Facts. Tap the actives that fit.', noing: 'No ingredients found. Please pick the actives yourself.', sugNote: 'Dashed = suggestion', slots: 'Used in the', morning: 'Morning routine', evening: 'Evening routine', actives: 'Active ingredients (if any)', wait: 'Wait time', waitNone: 'None', waitM: n => `${n} min`,
+    save: 'Save', del: 'Delete', close: 'Close', empty: 'No products yet. Tap "Add product".', add: 'Add product', name: 'Name', cat: 'Type', find: 'Find product (barcode or name)', scan: 'Photo of the barcode', noCode: 'Barcode not recognised. Move closer, more light.', reading: 'Reading barcode ...', go: 'Search', searching: 'Searching ...', nores: 'Nothing found. You can enter the product yourself.', fail: 'Search not reachable.', sug: 'Suggestion from Open Beauty Facts. Tap the actives that fit.', noing: 'No ingredients found. Please pick the actives yourself.', sugNote: 'Dashed = suggestion', slots: 'Used in the', morning: 'Morning routine', evening: 'Evening routine', actives: 'Active ingredients (if any)', wait: 'Wait time', waitNone: 'None', waitM: n => `${n} min`,
     classes: { exfoliating_acid: 'Exfoliating acid', retinoid: 'Retinoid', azelaic_acid: 'Azelaic acid', sulfur: 'Sulfur', vitamin_c: 'Vitamin C', benzoyl_peroxide: 'Benzoyl peroxide', brightening: 'Brightening', hydroquinone: 'Hydroquinone', bakuchiol: 'Bakuchiol', care: 'Care' }, until: d => `until ${d}`, note: 'Guidelines only. If smell, colour or texture change, stop using it.', sum: (a, b) => `${a} expired · ${b} soon`, allgood: 'All good',
     cats: { cleanser: 'Cleanser', toner: 'Toner', serum: 'Serum', moisturizer: 'Moisturizer', sunscreen: 'Sunscreen', mask: 'Mask', extra: 'Extra', other: 'Other' } },
 };
@@ -20,10 +20,20 @@ const SL_PAO = [3, 6, 9, 12, 18, 24, 36];
 const SL_AGO = [1, 2, 3, 6, 12, 18, 24];
 
 class SkinlogCard extends HTMLElement {
-  setConfig(c) { if (!c.entity) throw new Error('entity is required'); this._c = c; this._edit = null; this._key = null; }
+  setConfig(c) { this._c = c; this._edit = null; this._key = null; }
   static getStubConfig() { return { entity: '' }; }
   getCardSize() { return 6; }
-  set hass(h) {
+  // No entity configured: use the first Skinlog sensor of the right kind (several profiles: set `entity`).
+  _auto(h) {
+    if (this._c.entity && h.states[this._c.entity]) return true;
+    const all = Object.values(h.states).filter(s => s.entity_id.startsWith('sensor.skinlog_') && s.attributes.entry_id);
+    const m = all.find(s => (a => 'products' in a)(s.attributes));
+    if (!m) return false;
+    this._c = { ...this._c, entity: m.entity_id };
+    if ('products' in this._c && !this._c.products) { const p = all.find(s => s.attributes.entry_id === m.attributes.entry_id && 'products' in s.attributes); if (p) this._c.products = p.entity_id; }
+    return true;
+  }
+  set hass(h) { if (!this._auto(h)) return;
     this._h = h;
     const s = h.states[this._c.entity];
     const k = JSON.stringify([s && s.attributes.products, s && s.state, h.language]);
@@ -35,6 +45,28 @@ class SkinlogCard extends HTMLElement {
   _ago(n) { const d = new Date(), t = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() - n); d.setDate(Math.min(t, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return this._iso(d); }
   _fmt(i) { return i ? `${i.slice(8, 10)}.${i.slice(5, 7)}.${i.slice(0, 4)}` : ''; }
   _slug(n) { return (n.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'product').slice(0, 30) + '_' + Math.random().toString(36).slice(2, 6); }
+  // Barcode from a photo: the camera app opens, the picture is read in the browser (nothing is uploaded).
+  _lib() {
+    if (!this._zx) this._zx = window.ZXing ? Promise.resolve() : new Promise((ok, no) => { const e = document.createElement('script'); e.src = '/skinlog_static/vendor/zxing.min.js'; e.onload = ok; e.onerror = no; document.head.append(e); });
+    return this._zx;
+  }
+  async _decode(url) {
+    await this._lib();
+    const Z = window.ZXing, hints = new Map();
+    hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E, Z.BarcodeFormat.CODE_128]);
+    hints.set(Z.DecodeHintType.TRY_HARDER, true);
+    return (await new Z.BrowserMultiFormatReader(hints).decodeFromImageUrl(url)).getText();
+  }
+  _pick(ok, fail) {
+    if (!this._fi) { this._fi = document.createElement('input'); this._fi.type = 'file'; this._fi.accept = 'image/*'; this._fi.setAttribute('capture', 'environment'); this._fi.style.display = 'none'; this.append(this._fi); }
+    const fi = this._fi; fi.value = '';
+    fi.onchange = async () => {
+      const f = fi.files && fi.files[0]; if (!f) return;
+      const u = URL.createObjectURL(f);
+      try { ok(await this._decode(u)); } catch (e) { fail(); } finally { URL.revokeObjectURL(u); }
+    };
+    fi.click();
+  }
   _call(svc, data) { const s = this._h.states[this._c.entity]; this._h.callService('skinlog', svc, { config_entry_id: s.attributes.entry_id, ...data }); }
   _draw() {
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
@@ -60,7 +92,7 @@ class SkinlogCard extends HTMLElement {
       .ch{display:flex;flex-wrap:wrap;gap:6px}.c{font:inherit;font-size:13px;color:inherit;border:1px solid var(--divider-color);background:none;border-radius:999px;padding:6px 12px;cursor:pointer}
       .c.on{background:var(--primary-color);border-color:var(--primary-color);color:var(--text-primary-color,#fff)}
       .dt{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--secondary-text-color)}
-      input{font:inherit;font-size:14px;color:var(--primary-text-color);background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:10px;padding:6px 10px}input.nm{width:100%;box-sizing:border-box}
+      input{font:inherit;font-size:14px;color:var(--primary-text-color);background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:10px;padding:6px 10px}input.nm{width:100%;box-sizing:border-box}input.qs{flex:1;min-width:0}.c.sc{padding:5px 10px;--mdc-icon-size:22px;display:inline-flex;align-items:center}.c.sc ha-icon{display:flex}
       .ak{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}.ak button,.add{font:inherit;font-size:14px;border-radius:12px;padding:8px 16px;cursor:pointer;border:1px solid var(--divider-color);background:none;color:inherit}
       .ak .sv{background:var(--primary-color);border-color:var(--primary-color);color:var(--text-primary-color,#fff)}.ak .dl{color:var(--error-color,#db4437)}
       .hit{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:1px solid var(--divider-color);border-radius:12px;padding:8px 12px;cursor:pointer}.c.sg{border-style:dashed;border-color:var(--primary-color)}.hn{width:100%;font-size:12.5px;color:var(--secondary-text-color)}.add{margin-top:10px;display:inline-flex;align-items:center;gap:6px}.nt{margin-top:12px;color:var(--secondary-text-color);font-size:12px}.em{color:var(--secondary-text-color);font-size:14px;margin:0 0 12px}
@@ -80,7 +112,7 @@ class SkinlogCard extends HTMLElement {
     const cl = SL_CLASSES.map(x => { const sg = (s.suggest || []).includes(x) && !s.classes.includes(x); return `<button type="button" class="c${s.classes.includes(x) ? ' on' : ''}${sg ? ' sg' : ''}" data-k="${x}">${T.classes[x]}</button>`; }).join('') + (s.hint ? `<div class="hn">${s.hint === 'none' ? T.noing : T.sug + ' ' + T.sugNote}</div>` : '');
     const wt = SL_WAIT.map(n => chip(Number(s.wait) === n, `data-w="${n}"`, n ? T.waitM(n) : T.waitNone)).join('');
     const cats = SL_CATS.map(c => chip(s.category === c, `data-c="${c}"`, T.cats[c])).join('');
-    const search = existing ? '' : `<small>${T.find}</small><div class="ch"><input class="qs" type="text" value="${this._e(s.q || '')}" maxlength="80" placeholder="3337875597197"><button type="button" class="c go">${T.go}</button></div>${s.busy ? `<div class="hn">${T.searching}</div>` : ''}${s.err ? `<div class="hn">${T.fail}</div>` : ''}${s.results && !s.results.length ? `<div class="hn">${T.nores}</div>` : ''}${(s.results || []).map((r, i) => `<button type="button" class="hit" data-hit="${i}"><span class="t"><b>${this._e(r.name)}</b><small>${this._e([r.brand, r.barcode].filter(Boolean).join(' · '))}</small></span></button>`).join('')}`;
+    const search = existing ? '' : `<small>${T.find}</small><div class="ch"><input class="qs" type="text" value="${this._e(s.q || '')}" maxlength="80" placeholder="3337875597197"><button type="button" class="c sc" aria-label="${T.scan}" title="${T.scan}"><ha-icon icon="mdi:barcode-scan"></ha-icon></button><button type="button" class="c go">${T.go}</button></div>${s.scanErr ? `<div class="hn">${T.noCode}</div>` : ''}${s.busy ? `<div class="hn">${T.searching}</div>` : ''}${s.err ? `<div class="hn">${T.fail}</div>` : ''}${s.results && !s.results.length ? `<div class="hn">${T.nores}</div>` : ''}${(s.results || []).map((r, i) => `<button type="button" class="hit" data-hit="${i}"><span class="t"><b>${this._e(r.name)}</b><small>${this._e([r.brand, r.barcode].filter(Boolean).join(' · '))}</small></span></button>`).join('')}`;
     return `<div class="ed">${search}<small>${T.name}</small><input class="nm" type="text" value="${this._e(s.name)}" maxlength="60">
       <small>${T.cat}</small><div class="ch">${cats}</div>
       <small>${T.slots}</small><div class="ch">${sl}</div><small>${T.actives}</small><div class="ch">${cl}</div><small>${T.wait}</small><div class="ch">${wt}</div>
@@ -106,6 +138,7 @@ class SkinlogCard extends HTMLElement {
     };
     if (qs) { qs.addEventListener('input', () => { s().q = qs.value; }); qs.addEventListener('keydown', e => { if (e.key === 'Enter') run(); }); }
     const go = R.querySelector('.go'); if (go) go.addEventListener('click', run);
+    const sc = R.querySelector('.sc'); if (sc) sc.addEventListener('click', () => this._pick(async text => { s().q = text; s().scanErr = false; await run(); }, () => { s().scanErr = true; again(); }));
     R.querySelectorAll('[data-hit]').forEach(b => b.addEventListener('click', () => {
       const r = s().results[Number(b.dataset.hit)]; s().name = [r.brand, r.name].filter(Boolean).join(' ').slice(0, 60); s().category = r.category; s().slots = [...(SL_SLOT_DEFAULT[r.category] || [])];
       s().suggest = r.classes; s().classes = []; s().hint = r.has_ingredients ? 'sug' : 'none'; s().results = null; again();

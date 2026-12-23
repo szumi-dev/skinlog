@@ -1,4 +1,4 @@
-// Skinlog skin profile card: pick your skin concerns and get one suggestion for something that is still missing.
+// Skinlog skin profile card: pick your skin concerns and get one suggestion per concern for something that is still missing.
 // Config: {type: custom:skinlog-profile-card, entity: sensor.skinlog_<profile>_routine}
 const SPT = {
   de: { title: 'Hautprofil', ask: 'Was möchtest du verbessern?', conc: { acne: 'Unreinheiten und Akne', pigmentation: 'Pigmentflecken', aging: 'Falten und Hautalterung', dry_sensitive: 'Trockene oder empfindliche Haut', unknown: 'Weiß ich nicht' },
@@ -14,19 +14,29 @@ const SPT = {
 };
 const SPC = ['acne', 'pigmentation', 'aging', 'dry_sensitive', 'unknown'];
 class SkinlogProfileCard extends HTMLElement {
-  setConfig(c) { if (!c.entity) throw new Error('entity is required'); this._c = c; this._key = null; }
+  setConfig(c) { this._c = c; this._key = null; }
   static getStubConfig() { return { entity: '' }; }
   getCardSize() { return 5; }
-  set hass(h) { this._h = h; const s = h.states[this._c.entity]; const k = JSON.stringify([s && s.attributes.concerns, s && s.attributes.advice, s && s.attributes.irritated, h.language]); if (!this.shadowRoot || k !== this._key) { this._key = k; this._draw(); } }
+  // No entity configured: use the first Skinlog sensor of the right kind (several profiles: set `entity`).
+  _auto(h) {
+    if (this._c.entity && h.states[this._c.entity]) return true;
+    const all = Object.values(h.states).filter(s => s.entity_id.startsWith('sensor.skinlog_') && s.attributes.entry_id);
+    const m = all.find(s => (a => 'morning' in a)(s.attributes));
+    if (!m) return false;
+    this._c = { ...this._c, entity: m.entity_id };
+    if ('products' in this._c && !this._c.products) { const p = all.find(s => s.attributes.entry_id === m.attributes.entry_id && 'products' in s.attributes); if (p) this._c.products = p.entity_id; }
+    return true;
+  }
+  set hass(h) { if (!this._auto(h)) return; this._h = h; const s = h.states[this._c.entity]; const k = JSON.stringify([s && s.attributes.concerns, s && s.attributes.advice, s && s.attributes.irritated, h.language]); if (!this.shadowRoot || k !== this._key) { this._key = k; this._draw(); } }
   _T() { return SPT[((this._h && this._h.language) || 'en').startsWith('de') ? 'de' : 'en']; }
   _call(svc, d) { this._h.callService('skinlog', svc, { config_entry_id: this._h.states[this._c.entity].attributes.entry_id, ...d }); }
   _draw() {
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
-    const T = this._T(), a = (this._h.states[this._c.entity] || { attributes: {} }).attributes, sel = a.concerns || ['unknown'], adv = a.advice;
-    const item = adv ? (adv.kind === 'category' ? T.cat[adv.key] : T.cls[adv.key]) : '';
+    const T = this._T(), a = (this._h.states[this._c.entity] || { attributes: {} }).attributes, sel = a.concerns || ['unknown'], advs = Array.isArray(a.advice) ? a.advice : (a.advice ? [a.advice] : []);
+    const line = v => { const item = v.kind === 'category' ? T.cat[v.key] : T.cls[v.key]; return `<div>${v.concern === 'unknown' ? T.whyU(item) : T.why(T.conc[v.concern], item)}</div>`; };
     let box;
     if (a.irritated) box = `<div class="b">${T.irritated}</div>`;
-    else if (adv) box = `<div class="b"><b>${T.sug}</b><div>${adv.concern === 'unknown' ? T.whyU(item) : T.why(T.conc[adv.concern], item)}</div><small>${T.hint}</small></div>`;
+    else if (advs.length) box = `<div class="b"><b>${T.sug}</b>${advs.map(line).join('')}</div>`;
     else box = `<div class="b">${sel.includes('unknown') ? T.unk : T.none}</div>`;
     this.shadowRoot.innerHTML = `<style>
       :host{display:block}.k{background:var(--card-background-color);border-radius:var(--ha-card-border-radius,16px);padding:16px 18px;border:1px solid var(--divider-color);box-shadow:var(--ha-card-box-shadow,none);color:var(--primary-text-color)}
@@ -45,4 +55,4 @@ class SkinlogProfileCard extends HTMLElement {
 }
 customElements.define('skinlog-profile-card', SkinlogProfileCard);
 window.customCards = window.customCards || [];
-window.customCards.push({ type: 'skinlog-profile-card', name: 'Skinlog Skin Profile', description: 'Skin concerns and one suggestion' });
+window.customCards.push({ type: 'skinlog-profile-card', name: 'Skinlog Skin Profile', description: 'Skin concerns and a suggestion for each' });

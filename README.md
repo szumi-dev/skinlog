@@ -16,7 +16,8 @@ A skincare tracker for Home Assistant: products and shelf life, evening rhythm, 
 - **Trip planner:** dates, which actives to bring, a packing list you can tick off, and products already at the destination. While travelling only the packed products are used.
 - **Product lookup:** search Open Beauty Facts by barcode or name to prefill a product and get active-ingredient suggestions, which you always confirm.
 - **Skin profile:** pick your skin concerns (acne, pigmentation, aging, dry or sensitive skin, or "I don't know") when you set up a profile, change them later on the profile card, and get one suggestion for an ingredient or product category that is still missing from your shelf. Not medical advice.
-- **Cards:** a profile card, a product card, a routine card, a trip card, a settings card (rhythm and excluded actives) and an all-in-one card.
+- **Barcode:** search Open Beauty Facts by name or barcode, or take a photo of the barcode (read in the browser, nothing is uploaded).
+- **Cards:** a profile card, a guided walk-through card, a routine overview card, a product card, a trip card, a settings card (rhythm and excluded actives) and an all-in-one card.
 - **Events and sensors** for your own automations. No built-in reminders.
 
 ## Install
@@ -31,7 +32,7 @@ Add the all-in-one card to a dashboard:
 type: custom:skinlog-dashboard-card
 ```
 
-With several profiles, add `entity: sensor.skinlog_<profile>_routine` to pick one. The single cards are `skinlog-profile-card`, `skinlog-card` (products), `skinlog-routine-card`, `skinlog-trip-card` and `skinlog-settings-card`.
+With several profiles, add `entity: sensor.skinlog_<profile>_routine` to pick one. The single cards are `skinlog-profile-card`, `skinlog-guide-card` (walk-through), `skinlog-routine-card` (overview, not in the all-in-one card), `skinlog-card` (products), `skinlog-trip-card` and `skinlog-settings-card`.
 
 Sensors per profile: shelf life, routine (state = tonight's evening type) and trip (none, planned, active, over). Services: `set_product`, `delete_product`, `set_rhythm`, `set_profile`, `complete_routine`, `log_feeling`, `start_timer`, `cancel_timer`, `set_trip`, `clear_trip`, `set_trip_item`, `toggle_packed`.
 

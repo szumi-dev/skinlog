@@ -42,3 +42,15 @@ def test_suggestion_and_list():
 def test_sequence_always_ends_with_rest():
     assert t.travel_sequence(["retinoid", "bogus"]) == ["retinoid", "rest"]
     assert t.travel_sequence([]) == ["rest"]
+
+
+def test_plan_sequence_follows_rhythm_and_counts_match():
+    from custom_components.skinlog.core import trip as t
+    rhythm = ["exfoliating_acid", "rest", "retinoid", "rest"]
+    plan = t.plan_sequence(rhythm, 1, 4)
+    assert plan == ["rest", "retinoid", "rest", "exfoliating_acid"]
+    assert t.plan_classes(plan) == ["retinoid", "exfoliating_acid"]
+    prods = {"r": {"name": "R", "category": "serum", "classes": ["retinoid"]}, "a": {"name": "A", "category": "serum", "classes": ["exfoliating_acid"]}}
+    out = t.packing_list(prods, {"r": "pack", "a": "pack"}, t.plan_classes(plan), 4, plan)
+    assert {e["product_id"]: e["evenings"] for e in out["pack"]} == {"r": 1, "a": 1}
+    assert t.plan_sequence(rhythm, 0, 0) == ["rest"]
