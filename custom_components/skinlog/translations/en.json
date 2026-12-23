@@ -85,7 +85,11 @@
         "sulfur": "Sulfur",
         "vitamin_c": "Vitamin C",
         "benzoyl_peroxide": "Benzoyl peroxide",
-        "rest": "Rest"
+        "rest": "Rest",
+        "brightening": "Brightening (tranexamic acid, kojic acid, arbutin)",
+        "hydroquinone": "Hydroquinone",
+        "bakuchiol": "Bakuchiol",
+        "care": "Care (niacinamide, ceramides, hyaluronic acid, urea, peptides)"
       }
     },
     "template": {

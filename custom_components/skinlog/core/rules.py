@@ -9,6 +9,10 @@ SULFUR = "sulfur"
 AZELAIC = "azelaic_acid"
 VITAMIN_C = "vitamin_c"
 BENZOYL = "benzoyl_peroxide"
+BRIGHTENING = "brightening"      # tranexamic acid, kojic acid, arbutin
+HYDROQUINONE = "hydroquinone"
+BAKUCHIOL = "bakuchiol"          # plant-based retinol alternative, not a retinoid
+CARE = "care"                    # niacinamide, ceramides, hyaluronic acid, urea, peptides: no rules
 
 # Pairs that must never share an evening.
 NEVER_TOGETHER = (
@@ -16,6 +20,7 @@ NEVER_TOGETHER = (
     frozenset({SULFUR, ACID}),
     frozenset({SULFUR, RETINOID}),
     frozenset({BENZOYL, RETINOID}),
+    frozenset({VITAMIN_C, RETINOID}),  # split by time of day: vitamin C in the morning
 )
 # Active classes of which at most one product may be used per evening.
 ONE_PER_EVENING = (ACID, RETINOID, AZELAIC, SULFUR, BENZOYL)

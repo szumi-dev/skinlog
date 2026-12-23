@@ -222,7 +222,7 @@ async def test_lookup_by_name_and_barcode(hass: HomeAssistant, aioclient_mock):
     res = await hass.services.async_call(DOMAIN, "lookup_product", {"query": "cerave"}, blocking=True, return_response=True)
     assert [r["name"] for r in res["results"]] == ["Blemish Cleanser"] and res["results"][0]["classes"] == ["exfoliating_acid"]
     res = await hass.services.async_call(DOMAIN, "lookup_product", {"query": "3337875597197"}, blocking=True, return_response=True)
-    assert res["results"][0]["barcode"] == "3337875597197" and res["results"][0]["classes"] == []
+    assert res["results"][0]["barcode"] == "3337875597197" and res["results"][0]["classes"] == ["care"]
     ua = aioclient_mock.mock_calls[0][3]["User-Agent"]
     assert ua.startswith("Skinlog/") and "@" not in ua
     aioclient_mock.clear_requests()

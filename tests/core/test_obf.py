@@ -9,7 +9,7 @@ def test_suggest_known_actives():
 
 
 def test_weak_or_unrelated_not_suggested():
-    assert obf.suggest_classes("Aqua, Retinyl Palmitate, Ascorbyl Palmitate, Lactic Acid, Hyaluronic Acid, Sodium Sulfate") == []
+    assert obf.suggest_classes("Aqua, Retinyl Palmitate, Ascorbyl Palmitate, Lactic Acid, Sodium Sulfate") == []
     assert obf.suggest_classes("") == [] and obf.suggest_classes(None) == []
 
 
@@ -21,3 +21,9 @@ def test_normalize_and_category():
     assert obf.normalize({"code": "1", "product_name": ""}) is None
     assert obf.guess_category("Sun care", "Daily fluid SPF 50") == "sunscreen"
     assert obf.guess_category(None, "Mystery") == "other"
+
+
+def test_new_classes():
+    s = obf.suggest_classes("aqua, niacinamide, tranexamic acid, alpha-arbutin, bakuchiol, hydroquinone, ceramide np, sodium hyaluronate")
+    assert s == ["bakuchiol", "brightening", "care", "hydroquinone"]
+    assert obf.suggest_classes("aqua, glycerin, tocopherol") == []

@@ -3,13 +3,13 @@
 const SST = {
   de: { title: 'Einstellungen', rhythm: 'Abendrhythmus', tpl: 'Vorlage wählen', own: 'Eigene Reihenfolge', add: 'Abend hinzufügen', clear: 'Zurücksetzen', apply: 'Übernehmen', cur: 'Aktuell', excl: 'Diese Wirkstoffe meiden', exclHint: 'Ausgeschlossene Wirkstoffe kommen nie in die Routine. Keine medizinische Beratung.', empty: 'Noch leer',
     tpls: { gentle: 'Sanft', balanced: 'Ausgewogen', minimal: 'Minimal' }, tplHint: { gentle: 'Säure, Ruhe, Retinoid, Ruhe', balanced: 'Säure, Azelain, Retinoid, Ruhe', minimal: 'Immer Ruhe' },
-    types: { rest: 'Ruhe', exfoliating_acid: 'Peeling-Säure', retinoid: 'Retinoid', azelaic_acid: 'Azelainsäure', sulfur: 'Schwefel', vitamin_c: 'Vitamin C', benzoyl_peroxide: 'Benzoylperoxid' } },
+    types: { rest: 'Ruhe', exfoliating_acid: 'Peeling-Säure', retinoid: 'Retinoid', azelaic_acid: 'Azelainsäure', sulfur: 'Schwefel', vitamin_c: 'Vitamin C', benzoyl_peroxide: 'Benzoylperoxid', brightening: 'Aufhellend', hydroquinone: 'Hydrochinon', bakuchiol: 'Bakuchiol', care: 'Pflege' } },
   en: { title: 'Settings', rhythm: 'Evening rhythm', tpl: 'Pick a template', own: 'Own sequence', add: 'Add an evening', clear: 'Reset', apply: 'Apply', cur: 'Current', excl: 'Avoid these actives', exclHint: 'Excluded actives never appear in the routine. Not medical advice.', empty: 'Empty',
     tpls: { gentle: 'Gentle', balanced: 'Balanced', minimal: 'Minimal' }, tplHint: { gentle: 'Acid, rest, retinoid, rest', balanced: 'Acid, azelaic, retinoid, rest', minimal: 'Always rest' },
-    types: { rest: 'Rest', exfoliating_acid: 'Exfoliating acid', retinoid: 'Retinoid', azelaic_acid: 'Azelaic acid', sulfur: 'Sulfur', vitamin_c: 'Vitamin C', benzoyl_peroxide: 'Benzoyl peroxide' } },
+    types: { rest: 'Rest', exfoliating_acid: 'Exfoliating acid', retinoid: 'Retinoid', azelaic_acid: 'Azelaic acid', sulfur: 'Sulfur', vitamin_c: 'Vitamin C', benzoyl_peroxide: 'Benzoyl peroxide', brightening: 'Brightening', hydroquinone: 'Hydroquinone', bakuchiol: 'Bakuchiol', care: 'Care' } },
 };
 const SSE = ['rest', 'exfoliating_acid', 'retinoid', 'azelaic_acid', 'sulfur', 'benzoyl_peroxide'];
-const SSX = ['exfoliating_acid', 'retinoid', 'azelaic_acid', 'sulfur', 'vitamin_c', 'benzoyl_peroxide'];
+const SSX = ['exfoliating_acid', 'retinoid', 'azelaic_acid', 'sulfur', 'vitamin_c', 'benzoyl_peroxide', 'brightening', 'hydroquinone', 'bakuchiol'];
 class SkinlogSettingsCard extends HTMLElement {
   setConfig(c) { if (!c.entity) throw new Error('entity is required'); this._c = c; this._seq = null; this._key = null; }
   static getStubConfig() { return { entity: '' }; }

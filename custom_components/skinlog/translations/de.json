@@ -85,7 +85,11 @@
         "sulfur": "Schwefel",
         "vitamin_c": "Vitamin C",
         "benzoyl_peroxide": "Benzoylperoxid",
-        "rest": "Ruhe"
+        "rest": "Ruhe",
+        "brightening": "Aufhellend (Tranexamsäure, Kojisäure, Arbutin)",
+        "hydroquinone": "Hydrochinon",
+        "bakuchiol": "Bakuchiol",
+        "care": "Pflege (Niacinamid, Ceramide, Hyaluronsäure, Harnstoff, Peptide)"
       }
     },
     "template": {

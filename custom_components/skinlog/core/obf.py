@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .rules import ACID, AZELAIC, BENZOYL, RETINOID, SULFUR, VITAMIN_C
+from .rules import ACID, AZELAIC, BAKUCHIOL, BENZOYL, BRIGHTENING, CARE, HYDROQUINONE, RETINOID, SULFUR, VITAMIN_C
 
 # INCI names that point to a class. Deliberately conservative: weak or ambiguous ingredients
 # (retinyl palmitate, lactic acid, ascorbyl palmitate) are left out. The user always confirms.
@@ -15,6 +15,10 @@ PATTERNS: dict[str, tuple[str, ...]] = {
     SULFUR: (r"sulfur", r"sulphur"),
     VITAMIN_C: (r"l-ascorbic acid", r"ascorbic acid", r"ascorbyl glucoside", r"ascorbyl phosphate", r"ethyl ascorbic acid"),
     BENZOYL: (r"benzoyl peroxide",),
+    BRIGHTENING: (r"tranexamic acid", r"kojic acid", r"arbutin", r"alpha-arbutin"),
+    HYDROQUINONE: (r"hydroquinone",),
+    BAKUCHIOL: (r"bakuchiol",),
+    CARE: (r"niacinamide", r"ceramide [a-z]+", r"hyaluronic acid", r"sodium hyaluronate", r"urea", r"panthenol", r"palmitoyl [a-z]*peptide", r"copper tripeptide-1"),
 }
 _COMPILED = {cls: [re.compile(rf"(?<![a-z]){p}(?![a-z])") for p in pats] for cls, pats in PATTERNS.items()}
 

@@ -34,3 +34,11 @@ def test_excluded_classes():
     assert r.excluded_present([F({r.RETINOID})], F({r.RETINOID})) == [r.Violation("excluded_class", (r.RETINOID,))]
     assert r.excluded_present([F({r.AZELAIC})], F({r.RETINOID})) == []
     assert r.excluded_present([], F({r.RETINOID})) == []
+
+
+def test_vitamin_c_and_retinoid_warn_together():
+    from custom_components.skinlog.core import rules as r
+
+    found = r.check_evening([frozenset({r.VITAMIN_C}), frozenset({r.RETINOID})])
+    assert [v.code for v in found] == ["never_together"]
+    assert r.check_evening([frozenset({r.VITAMIN_C}), frozenset({r.CARE}), frozenset({r.BRIGHTENING})]) == []

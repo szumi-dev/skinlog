@@ -24,7 +24,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, SIGNAL_UPDATED, URL_BASE, VERSION
 from .core import obf, routine, trip as trips
-from .core.rules import ACID, AZELAIC, BENZOYL, RETINOID, SULFUR, VITAMIN_C
+from .core.rules import ACID, AZELAIC, BAKUCHIOL, BENZOYL, BRIGHTENING, CARE, HYDROQUINONE, RETINOID, SULFUR, VITAMIN_C
 from .engine import snapshot, trip_state
 from .store import SkinlogStore
 
@@ -32,9 +32,9 @@ PLATFORMS = [Platform.SENSOR]
 
 CATEGORIES = ["cleanser", "toner", "serum", "moisturizer", "sunscreen", "mask", "extra", "other"]
 STATUSES = ["new", "open", "empty"]
-CLASSES = [ACID, RETINOID, AZELAIC, SULFUR, VITAMIN_C, BENZOYL]
+CLASSES = [ACID, RETINOID, AZELAIC, SULFUR, VITAMIN_C, BENZOYL, BRIGHTENING, HYDROQUINONE, BAKUCHIOL, CARE]
 SLOTS = [routine.MORNING, routine.EVENING]
-EVENING_TYPES = [routine.REST, *[c for c in CLASSES if c != VITAMIN_C]]
+EVENING_TYPES = [routine.REST, ACID, RETINOID, AZELAIC, SULFUR, BENZOYL]
 
 SET_PRODUCT_SCHEMA = vol.Schema(
     {

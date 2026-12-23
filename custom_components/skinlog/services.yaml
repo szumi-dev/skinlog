@@ -57,7 +57,7 @@ set_product:
         select:
           translation_key: active_class
           multiple: true
-          options: [exfoliating_acid, retinoid, azelaic_acid, sulfur, vitamin_c, benzoyl_peroxide]
+          options: [exfoliating_acid, retinoid, azelaic_acid, sulfur, vitamin_c, benzoyl_peroxide, brightening, hydroquinone, bakuchiol, care]
     wait_minutes:
       default: 0
       selector:
@@ -107,7 +107,7 @@ set_profile:
         select:
           translation_key: active_class
           multiple: true
-          options: [exfoliating_acid, retinoid, azelaic_acid, sulfur, vitamin_c, benzoyl_peroxide]
+          options: [exfoliating_acid, retinoid, azelaic_acid, sulfur, vitamin_c, benzoyl_peroxide, brightening, hydroquinone, bakuchiol, care]
 complete_routine:
   fields:
     config_entry_id:

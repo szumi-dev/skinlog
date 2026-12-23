@@ -4,12 +4,12 @@ const SRT = {
   de: { title: 'Routine', morning: 'Morgen', evening: 'Abend', done: 'Erledigt', doneOk: 'Heute erledigt', start: 'Einwirkzeit starten', min: m => `${m} Min.`, running: 'läuft', cancel: 'Abbrechen',
     feel: 'Wie fühlt sich die Haut an?', rhythm: 'Rhythmus', tonight: 'Heute Abend', next: 'Danach', none: 'Keine Produkte für diese Routine.', irritated: 'Gereizte Haut: Ruheabend, der Rhythmus wartet.',
     expired: 'abgelaufen', w: { never_together: 'Diese Wirkstoffe nicht am selben Abend', one_per_evening: 'Nur ein Produkt dieser Wirkstoffklasse pro Abend', excluded_class: 'Ausgeschlossener Wirkstoff' },
-    types: { rest: 'Ruhe', exfoliating_acid: 'Peeling-Säure', retinoid: 'Retinoid', azelaic_acid: 'Azelainsäure', sulfur: 'Schwefel', vitamin_c: 'Vitamin C', benzoyl_peroxide: 'Benzoylperoxid' },
+    types: { rest: 'Ruhe', exfoliating_acid: 'Peeling-Säure', retinoid: 'Retinoid', azelaic_acid: 'Azelainsäure', sulfur: 'Schwefel', vitamin_c: 'Vitamin C', benzoyl_peroxide: 'Benzoylperoxid', brightening: 'Aufhellend', hydroquinone: 'Hydrochinon', bakuchiol: 'Bakuchiol', care: 'Pflege' },
     feelings: { calm: 'Ruhig', tight: 'Spannt', burning: 'Brennt', flaking: 'Schuppt', itchy: 'Juckt', new_pimples: 'Neue Pickel', oily: 'Ölig' }, saved: 'Gespeichert' },
   en: { title: 'Routine', morning: 'Morning', evening: 'Evening', done: 'Done', doneOk: 'Done today', start: 'Start wait timer', min: m => `${m} min`, running: 'running', cancel: 'Cancel',
     feel: 'How does your skin feel?', rhythm: 'Rhythm', tonight: 'Tonight', next: 'Next', none: 'No products for this routine.', irritated: 'Irritated skin: rest evening, the rhythm waits.',
     expired: 'expired', w: { never_together: 'Do not combine these actives in one evening', one_per_evening: 'Only one product of this active class per evening', excluded_class: 'Excluded ingredient' },
-    types: { rest: 'Rest', exfoliating_acid: 'Exfoliating acid', retinoid: 'Retinoid', azelaic_acid: 'Azelaic acid', sulfur: 'Sulfur', vitamin_c: 'Vitamin C', benzoyl_peroxide: 'Benzoyl peroxide' },
+    types: { rest: 'Rest', exfoliating_acid: 'Exfoliating acid', retinoid: 'Retinoid', azelaic_acid: 'Azelaic acid', sulfur: 'Sulfur', vitamin_c: 'Vitamin C', benzoyl_peroxide: 'Benzoyl peroxide', brightening: 'Brightening', hydroquinone: 'Hydroquinone', bakuchiol: 'Bakuchiol', care: 'Care' },
     feelings: { calm: 'Calm', tight: 'Tight', burning: 'Burning', flaking: 'Flaking', itchy: 'Itchy', new_pimples: 'New pimples', oily: 'Oily' }, saved: 'Saved' },
 };
 class SkinlogRoutineCard extends HTMLElement {
