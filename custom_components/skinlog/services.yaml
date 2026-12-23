@@ -101,8 +101,13 @@ set_profile:
       selector:
         config_entry:
           integration: skinlog
+    concerns:
+      selector:
+        select:
+          translation_key: concern
+          multiple: true
+          options: [acne, pigmentation, aging, dry_sensitive, unknown]
     excluded_classes:
-      required: true
       selector:
         select:
           translation_key: active_class

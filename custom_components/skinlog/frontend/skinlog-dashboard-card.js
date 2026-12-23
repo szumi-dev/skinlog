@@ -23,6 +23,7 @@ class SkinlogDashboardCard extends HTMLElement {
       this.shadowRoot.innerHTML = '<style>:host{display:block}.g{display:grid;gap:12px}</style><div class="g"></div>';
       const g = this.shadowRoot.querySelector('.g');
       const add = (tag, cfg) => { if (!cfg.entity) return; const el = document.createElement(tag); el.setConfig(cfg); g.append(el); this._kids.push(el); };
+      add('skinlog-profile-card', { entity: f.routine && f.routine.entity_id });
       add('skinlog-routine-card', { entity: f.routine && f.routine.entity_id });
       add('skinlog-trip-card', { entity: f.trip && f.trip.entity_id, products: f.shelf && f.shelf.entity_id });
       add('skinlog-card', { entity: f.shelf && f.shelf.entity_id });

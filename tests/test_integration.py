@@ -15,6 +15,8 @@ async def _create_profile(hass: HomeAssistant, name: str = "Anna"):
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert result["type"] == FlowResultType.FORM
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"name": name})
+    assert result["type"] == FlowResultType.FORM and result["step_id"] == "concerns"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"concerns": []})
     assert result["type"] == FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     return result["result"]
@@ -229,3 +231,25 @@ async def test_lookup_by_name_and_barcode(hass: HomeAssistant, aioclient_mock):
     aioclient_mock.get("https://world.openbeautyfacts.org/cgi/search.pl", exc=TimeoutError)
     with pytest.raises(HomeAssistantError):
         await hass.services.async_call(DOMAIN, "lookup_product", {"query": "cerave"}, blocking=True, return_response=True)
+
+
+async def test_concerns_from_setup_and_advice(hass: HomeAssistant):
+    assert await async_setup_component(hass, "http", {})
+    assert await async_setup_component(hass, DOMAIN, {})
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"name": "Ben"})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"concerns": ["acne", "unknown"]})
+    entry = result["result"]
+    await hass.async_block_till_done()
+    assert entry.runtime_data.store.profile["concerns"] == ["unknown"]  # "don't know" wins
+    await _svc(hass, entry, "set_product", product_id="wash", name="Wash", category="cleanser")
+    await _svc(hass, entry, "set_product", product_id="cream", name="Cream", category="moisturizer")
+    await _svc(hass, entry, "set_product", product_id="spf", name="SPF", category="sunscreen")
+    st = hass.states.get("sensor.skinlog_ben_routine")
+    assert st.attributes["advice"] is None  # basics complete, nothing to add without concerns
+    await _svc(hass, entry, "set_profile", concerns=["acne"])
+    st = hass.states.get("sensor.skinlog_ben_routine")
+    assert st.attributes["concerns"] == ["acne"]
+    assert st.attributes["advice"] == {"kind": "class", "key": "exfoliating_acid", "concern": "acne"}
+    await _svc(hass, entry, "set_profile", excluded_classes=["exfoliating_acid"])
+    assert hass.states.get("sensor.skinlog_ben_routine").attributes["advice"]["key"] == "azelaic_acid"

@@ -7,6 +7,13 @@
         "data": {
           "name": "Name"
         }
+      },
+      "concerns": {
+        "title": "Skin concerns",
+        "description": "What would you like to improve? Skinlog uses this to suggest one missing ingredient. You can change it later. This is not medical advice.",
+        "data": {
+          "concerns": "Concerns"
+        }
       }
     },
     "abort": {
@@ -110,6 +117,15 @@
         "pack": "Pack",
         "there": "Already there",
         "home": "Leave at home"
+      }
+    },
+    "concern": {
+      "options": {
+        "acne": "Blemishes and acne",
+        "pigmentation": "Pigmentation spots",
+        "aging": "Fine lines and skin aging",
+        "dry_sensitive": "Dry or sensitive skin",
+        "unknown": "I don't know"
       }
     }
   },
@@ -215,6 +231,10 @@
         "excluded_classes": {
           "name": "Excluded classes",
           "description": "Classes that are never part of the routine."
+        },
+        "concerns": {
+          "name": "Skin concerns",
+          "description": "What you want to improve."
         }
       }
     },

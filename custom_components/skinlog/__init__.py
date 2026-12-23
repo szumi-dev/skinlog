@@ -23,7 +23,7 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, SIGNAL_UPDATED, URL_BASE, VERSION
-from .core import obf, routine, trip as trips
+from .core import advice, obf, routine, trip as trips
 from .core.rules import ACID, AZELAIC, BAKUCHIOL, BENZOYL, BRIGHTENING, CARE, HYDROQUINONE, RETINOID, SULFUR, VITAMIN_C
 from .engine import snapshot, trip_state
 from .store import SkinlogStore
@@ -56,7 +56,8 @@ SET_PRODUCT_SCHEMA = vol.Schema(
 CFG = {vol.Required("config_entry_id"): cv.string}
 SET_RHYTHM_SCHEMA = vol.Schema({**CFG, vol.Optional("template"): vol.In(list(routine.TEMPLATES)),
                                 vol.Optional("sequence"): vol.All(cv.ensure_list, [vol.In(EVENING_TYPES)], vol.Length(min=1, max=14))})
-SET_PROFILE_SCHEMA = vol.Schema({**CFG, vol.Required("excluded_classes"): vol.All(cv.ensure_list, [vol.In(CLASSES)])})
+SET_PROFILE_SCHEMA = vol.Schema({**CFG, vol.Optional("excluded_classes"): vol.All(cv.ensure_list, [vol.In(CLASSES)]),
+                                 vol.Optional("concerns"): vol.All(cv.ensure_list, [vol.In([*advice.CONCERNS, advice.UNKNOWN])])})
 COMPLETE_SCHEMA = vol.Schema({**CFG, vol.Required("slot"): vol.In(SLOTS)})
 FEELING_SCHEMA = vol.Schema({**CFG, vol.Optional("feelings", default=[]): vol.All(cv.ensure_list, [vol.In(routine.FEELINGS)]),
                              vol.Optional("note", default=""): vol.All(cv.string, vol.Length(max=200))})
@@ -91,7 +92,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         [StaticPathConfig(URL_BASE, str(Path(__file__).parent / "frontend"), cache_headers=False)]
     )
     if "frontend" in hass.config.components:
-        for js in ("skinlog-card.js", "skinlog-routine-card.js", "skinlog-trip-card.js", "skinlog-settings-card.js", "skinlog-dashboard-card.js"):
+        for js in ("skinlog-card.js", "skinlog-routine-card.js", "skinlog-trip-card.js", "skinlog-settings-card.js", "skinlog-profile-card.js", "skinlog-dashboard-card.js"):
             add_extra_js_url(hass, f"{URL_BASE}/{js}?v={VERSION}")
 
     def _entry(call: ServiceCall) -> SkinlogConfigEntry:
@@ -136,7 +137,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     async def set_profile(call: ServiceCall) -> None:
         entry = _entry(call)
-        entry.runtime_data.store.profile["excluded_classes"] = sorted(set(call.data["excluded_classes"]))
+        profile = entry.runtime_data.store.profile
+        if "excluded_classes" in call.data:
+            profile["excluded_classes"] = sorted(set(call.data["excluded_classes"]))
+        if "concerns" in call.data:
+            picked = [c for c in call.data["concerns"] if c in advice.CONCERNS]
+            profile["concerns"] = picked if picked and advice.UNKNOWN not in call.data["concerns"] else [advice.UNKNOWN]
         await _save(entry)
 
     async def complete_routine(call: ServiceCall) -> None:
@@ -271,6 +277,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: SkinlogConfigEntry) -> bool:
     store = SkinlogStore(hass, entry.entry_id)
     await store.async_load()
+    if "concerns" not in store.profile:  # first start: take the answer from the setup dialog
+        store.profile["concerns"] = list(entry.data.get("concerns", [advice.UNKNOWN]))
+        await store.async_save()
     entry.runtime_data = SkinlogData(store=store)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True

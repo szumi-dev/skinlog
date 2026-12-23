@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from .core import routine, shelf, trip as trips
+from .core import advice, routine, shelf, trip as trips
 from .store import SkinlogStore
 
 
@@ -60,6 +60,7 @@ def trip_state(store: SkinlogStore, now: datetime) -> dict[str, Any]:
 def snapshot(store: SkinlogStore, now: datetime) -> dict[str, Any]:
     today = now.date()
     products = evaluate_products(store, today)
+    products_all = dict(products)
     trip = trip_state(store, now)
     travelling = trip["state"] == "active"
     if travelling:
@@ -80,7 +81,9 @@ def snapshot(store: SkinlogStore, now: datetime) -> dict[str, Any]:
                            "wait_minutes": s.wait_minutes, "warnings": s.warnings} for s in r.steps],
                 "warnings": r.warnings}
 
+    concerns = list(store.profile.get("concerns") or [advice.UNKNOWN])
     return {
+        "concerns": concerns, "advice": advice.suggest(concerns, products_all, excluded, irritated),
         "evening_type": etype, "next_type": routine.next_type(seq, pos, excluded), "sequence": seq, "position": pos,
         "irritated": irritated, "feelings": feel.get("feelings", []) if feel else [],
         "excluded_classes": sorted(excluded),
