@@ -91,7 +91,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         [StaticPathConfig(URL_BASE, str(Path(__file__).parent / "frontend"), cache_headers=False)]
     )
     if "frontend" in hass.config.components:
-        for js in ("skinlog-card.js", "skinlog-routine-card.js", "skinlog-trip-card.js", "skinlog-dashboard-card.js"):
+        for js in ("skinlog-card.js", "skinlog-routine-card.js", "skinlog-trip-card.js", "skinlog-settings-card.js", "skinlog-dashboard-card.js"):
             add_extra_js_url(hass, f"{URL_BASE}/{js}?v={VERSION}")
 
     def _entry(call: ServiceCall) -> SkinlogConfigEntry:
