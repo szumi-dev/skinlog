@@ -4,7 +4,7 @@
 
 A skincare tracker for Home Assistant: products and shelf life, evening rhythm, daily routines, wait timers, skin feelings and a trip planner with a packing list. Every person gets their own profile. The interface is available in English and German.
 
-**Status: early development (0.2.0).** Not medical advice. See the [roadmap](https://github.com/szumi-dev/skinlog/issues/1) for what is done and what is planned.
+**Status: early development (0.3.0).** Not medical advice. See the [roadmap](https://github.com/szumi-dev/skinlog/issues/1) for what is done and what is planned.
 
 ## Features
 - **Products and shelf life:** opened date, period after opening (PAO) and best-before date, or "don't know". Shows what is expired or expiring soon.
@@ -14,6 +14,7 @@ A skincare tracker for Home Assistant: products and shelf life, evening rhythm, 
 - **Skin feeling:** tap how your skin feels. Burning, flaking or itching switches to a rest evening and pauses the rhythm.
 - **Wait timers:** a wait time per product, with the event `skinlog_wait_finished` for your automations.
 - **Trip planner:** dates, which actives to bring, a packing list you can tick off, and products already at the destination. While travelling only the packed products are used.
+- **Product lookup:** search Open Beauty Facts by barcode or name to prefill a product and get active-ingredient suggestions, which you always confirm.
 - **Cards:** a product card, a routine card, a trip card and an all-in-one card.
 - **Events and sensors** for your own automations. No built-in reminders.
 
