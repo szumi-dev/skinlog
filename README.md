@@ -32,7 +32,7 @@ Add the all-in-one card to a dashboard:
 type: custom:skinlog-dashboard-card
 ```
 
-With several profiles, add `entity: sensor.skinlog_<profile>_routine` to pick one. The single cards are `skinlog-profile-card`, `skinlog-guide-card` (walk-through), `skinlog-routine-card` (overview, not in the all-in-one card), `skinlog-card` (products), `skinlog-trip-card` and `skinlog-settings-card`.
+With several profiles, add `entity: sensor.skinlog_<profile>_routine` to pick one. The single cards are `skinlog-profile-card`, `skinlog-guide-card` (walk-through), `skinlog-routine-card` (overview, not in the all-in-one card), `skinlog-card` (products), `skinlog-history-card` (month calendar with finished routines and skin feelings), `skinlog-trip-card` and `skinlog-settings-card`.
 
 Sensors per profile: shelf life, routine (state = tonight's evening type) and trip (none, planned, active, over). Services: `set_product`, `delete_product`, `set_rhythm`, `set_profile`, `complete_routine`, `log_feeling`, `start_timer`, `cancel_timer`, `set_trip`, `clear_trip`, `set_trip_item`, `toggle_packed`.
 

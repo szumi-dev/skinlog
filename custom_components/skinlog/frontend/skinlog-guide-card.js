@@ -78,22 +78,23 @@ class SkinlogGuideCard extends HTMLElement {
       } else {
         main = `<button type="button" class="big" data-ok>${cur.wait_minutes ? `${T.applied} · ${cur.wait_minutes} min` : T.next}</button>`;
       }
-      body = `<div class="dots">${dots}</div><p class="ty">${T.step(this._i + 1, n)}</p>
+      const C = 2 * Math.PI * 26, ring = `<div class="rg"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--divider-color)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--primary-color)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - (this._i + 1) / n)).toFixed(1)}"/></svg><b>${this._i + 1}/${n}</b></div>`;
+      body = `<div class="hd">${ring}<p class="ty">${T.step(this._i + 1, n)}</p></div>
         <div class="now">${this._e(cur.name)}${cur.warnings.includes('expired') ? `<small class="bad">${T.expired}</small>` : ''}</div>
         ${nxt && ph !== 'wait' ? '' : ''}${main}
         <div class="ft"><button type="button" class="lk" data-back ${this._i === 0 && ph !== 'wait' ? 'disabled' : ''}>${T.back}</button><button type="button" class="lk" data-abort>${T.abort}</button></div>
         ${nxt ? `<p class="ty">${T.after}: ${this._e(nxt.name)}</p>` : ''}`;
     }
     this.shadowRoot.innerHTML = `<style>
-      :host{display:block}.k{background:var(--card-background-color);border-radius:var(--ha-card-border-radius,16px);padding:16px 18px;border:1px solid var(--divider-color);box-shadow:var(--ha-card-box-shadow,none);color:var(--primary-text-color)}
-      .kh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.kh ha-icon{color:var(--primary-color)}.kh b{font-size:18px}
-      button{font:inherit;color:inherit;cursor:pointer}.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button,.c{font-size:14px;border:1px solid var(--divider-color);background:none;border-radius:999px;padding:7px 14px}
+      :host{display:block}.k{background:var(--card-background-color);border-radius:max(var(--ha-card-border-radius,16px),26px);padding:20px;border:0;box-shadow:var(--ha-card-box-shadow,0 6px 20px rgba(0,0,0,.1));color:var(--primary-text-color)}
+      .kh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.kh ha-icon{color:var(--primary-color);flex:none;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--primary-color) 14%,transparent);display:flex;align-items:center;justify-content:center;--mdc-icon-size:22px}.kh b{font-size:20px;font-weight:600}
+      button{font:inherit;color:inherit;cursor:pointer}.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button,.c{font-size:14px;border:0;background:var(--secondary-background-color);border-radius:999px;padding:7px 14px}
       .tabs .on,.c.on{background:var(--primary-color);border-color:var(--primary-color);color:var(--text-primary-color,#fff)}
-      .ty{color:var(--secondary-text-color);font-size:13px;margin:6px 0}.l{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--divider-color)}
-      .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--secondary-background-color);display:grid;place-items:center;font-size:12px}.t{flex:1}.l small{color:var(--secondary-text-color)}small.bad,.bad{color:var(--error-color,#db4437);font-size:12px}
+      .ty{color:var(--secondary-text-color);font-size:13px;margin:6px 0}.l{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px dashed var(--divider-color)}
+      .n{flex:none;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--primary-color) 16%,transparent);color:var(--primary-color);font-weight:600;display:grid;place-items:center;font-size:14px}.t{flex:1}.l small{color:var(--secondary-text-color)}small.bad,.bad{color:var(--error-color,#db4437);font-size:12px}
       .w{margin-top:8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--warning-color,#e8a200) 18%,transparent);font-size:13px}
-      .big{display:block;width:100%;margin-top:14px;padding:16px;border-radius:14px;border:0;background:var(--primary-color);color:var(--text-primary-color,#fff);font-size:17px;font-weight:500}.big.sec{background:var(--secondary-background-color);color:var(--primary-text-color)}.big[disabled]{opacity:.55;cursor:default}
-      .dots{display:flex;gap:6px;margin:4px 0}.dots i{flex:1;height:5px;border-radius:3px;background:var(--divider-color)}.dots i.d{background:var(--primary-color)}.dots i.c{background:var(--warning-color,#e8a200)}
+      .big{display:block;width:100%;margin-top:14px;padding:16px;border-radius:22px;border:0;box-shadow:0 6px 14px color-mix(in srgb,var(--primary-color) 35%,transparent);background:var(--primary-color);color:var(--text-primary-color,#fff);font-size:17px;font-weight:500}.big.sec{background:var(--secondary-background-color);color:var(--primary-text-color)}.big[disabled]{opacity:.55;cursor:default}
+      .hd{display:flex;align-items:center;gap:14px;margin:4px 0}.hd .ty{margin:0;font-size:14px}.rg{position:relative;width:64px;height:64px;flex:none}.rg svg{width:64px;height:64px;transform:rotate(-90deg)}.rg b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px}.dots{display:flex;gap:6px;margin:4px 0}.dots i{flex:1;height:5px;border-radius:3px;background:var(--divider-color)}.dots i.d{background:var(--primary-color)}.dots i.c{background:var(--warning-color,#e8a200)}
       .now{display:flex;flex-direction:column;font-size:26px;font-weight:500;margin:14px 0 4px;line-height:1.2}.now small{font-size:13px;font-weight:400;margin-top:4px}
       .wt{margin-top:16px;color:var(--secondary-text-color);font-size:14px}.cd{font-size:56px;font-weight:300;font-variant-numeric:tabular-nums;margin:4px 0}
       .ft{display:flex;justify-content:space-between;margin-top:8px}.lk{background:none;border:0;color:var(--secondary-text-color);font-size:13px;padding:8px 2px}.lk[disabled]{visibility:hidden}

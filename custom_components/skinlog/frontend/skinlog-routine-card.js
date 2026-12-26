@@ -48,15 +48,15 @@ class SkinlogRoutineCard extends HTMLElement {
     const chips = Object.keys(T.feelings).map(f => `<button type="button" class="c${this._sel.includes(f) ? ' on' : ''}" data-f="${f}">${T.feelings[f]}</button>`).join('');
     const seq = (a.sequence || []).map((t, i) => `<span class="q${i === a.position ? ' cur' : ''}">${T.types[t] || t}</span>`).join('');
     this.shadowRoot.innerHTML = `<style>
-      :host{display:block}.k{background:var(--card-background-color);border-radius:var(--ha-card-border-radius,16px);padding:16px 18px;border:1px solid var(--divider-color);box-shadow:var(--ha-card-box-shadow,none);color:var(--primary-text-color)}
-      .kh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.kh ha-icon{color:var(--primary-color)}.kh b{font-size:18px}
-      .tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button,.c,.tm,.dn,.cl{font:inherit;font-size:14px;color:inherit;border:1px solid var(--divider-color);background:none;border-radius:999px;padding:7px 14px;cursor:pointer}
+      :host{display:block}.k{background:var(--card-background-color);border-radius:max(var(--ha-card-border-radius,16px),26px);padding:20px;border:0;box-shadow:var(--ha-card-box-shadow,0 6px 20px rgba(0,0,0,.1));color:var(--primary-text-color)}
+      .kh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.kh ha-icon{color:var(--primary-color);flex:none;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--primary-color) 14%,transparent);display:flex;align-items:center;justify-content:center;--mdc-icon-size:22px}.kh b{font-size:20px;font-weight:600}
+      .tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button,.c,.tm,.dn,.cl{font:inherit;font-size:14px;color:inherit;border:0;background:var(--secondary-background-color);border-radius:999px;padding:7px 14px;cursor:pointer}
       .tabs .on,.c.on{background:var(--primary-color);border-color:var(--primary-color);color:var(--text-primary-color,#fff)}
-      .ty{color:var(--secondary-text-color);font-size:13px;margin:0 0 8px}.s{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--divider-color)}
-      .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--secondary-background-color);display:grid;place-items:center;font-size:12px}.t{flex:1;display:flex;flex-direction:column;min-width:0}.t small.bad{color:var(--error-color,#db4437);font-size:12px}
+      .ty{color:var(--secondary-text-color);font-size:13px;margin:0 0 8px}.s{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px dashed var(--divider-color)}
+      .n{flex:none;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--primary-color) 16%,transparent);color:var(--primary-color);font-weight:600;display:grid;place-items:center;font-size:14px}.t{flex:1;display:flex;flex-direction:column;min-width:0}.t small.bad{color:var(--error-color,#db4437);font-size:12px}
       .tm{font-size:12.5px;padding:5px 10px}.tm.on{background:var(--warning-color,#e8a200);border-color:var(--warning-color,#e8a200);color:#000}
       .w{margin-top:8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--warning-color,#e8a200) 18%,transparent);font-size:13px}
-      .dn{margin-top:12px;width:100%;border-radius:12px;padding:10px;background:var(--primary-color);border-color:var(--primary-color);color:var(--text-primary-color,#fff)}.dn[disabled]{opacity:.55;cursor:default}
+      .dn{margin-top:14px;width:100%;border-radius:22px;padding:14px;font-weight:600;box-shadow:0 6px 14px color-mix(in srgb,var(--primary-color) 35%,transparent);background:var(--primary-color);border-color:var(--primary-color);color:var(--text-primary-color,#fff)}.dn[disabled]{opacity:.55;cursor:default}
       h4{margin:16px 0 8px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--secondary-text-color);font-weight:500}.ch{display:flex;flex-wrap:wrap;gap:6px}
       .q{font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--divider-color);color:var(--secondary-text-color)}.q.cur{background:var(--primary-color);color:var(--text-primary-color,#fff);border-color:var(--primary-color)}
       .em{color:var(--secondary-text-color);font-size:14px}.ir{margin-top:8px;font-size:13px;color:var(--error-color,#db4437)}</style>

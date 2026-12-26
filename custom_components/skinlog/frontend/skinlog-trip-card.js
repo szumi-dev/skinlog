@@ -61,17 +61,17 @@ class SkinlogTripCard extends HTMLElement {
         <div class="ak"><button type="button" class="ed">${this._mode === 'edit' ? T.done : T.edit}</button><button type="button" class="dl">${T.del}</button></div>${edit ? `<div class="edl">${edit}</div>` : ''}`;
     }
     this.shadowRoot.innerHTML = `<style>
-      :host{display:block}.k{background:var(--card-background-color);border-radius:var(--ha-card-border-radius,16px);padding:16px 18px;border:1px solid var(--divider-color);box-shadow:var(--ha-card-box-shadow,none);color:var(--primary-text-color)}
-      .kh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.kh ha-icon{color:var(--primary-color)}.kh b{font-size:18px}
+      :host{display:block}.k{background:var(--card-background-color);border-radius:max(var(--ha-card-border-radius,16px),26px);padding:20px;border:0;box-shadow:var(--ha-card-box-shadow,0 6px 20px rgba(0,0,0,.1));color:var(--primary-text-color)}
+      .kh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.kh ha-icon{color:var(--primary-color);flex:none;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--primary-color) 14%,transparent);display:flex;align-items:center;justify-content:center;--mdc-icon-size:22px}.kh b{font-size:20px;font-weight:600}
       h4{margin:14px 0 8px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--secondary-text-color);font-weight:500}.ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
-      .c,.add,.ak button{font:inherit;font-size:14px;color:inherit;border:1px solid var(--divider-color);background:none;border-radius:999px;padding:7px 14px;cursor:pointer}.c.on,.ak .sv{background:var(--primary-color);border-color:var(--primary-color);color:var(--text-primary-color,#fff)}
+      .c,.add,.ak button{font:inherit;font-size:14px;color:inherit;border:0;background:var(--secondary-background-color);border-radius:999px;padding:7px 14px;cursor:pointer}.c.on,.ak .sv{background:var(--primary-color);border-color:var(--primary-color);color:var(--text-primary-color,#fff)}
       input{font:inherit;font-size:14px;color:var(--primary-text-color);background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:10px;padding:6px 10px}
       .ak{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.ak .dl{color:var(--error-color,#db4437)}.add{display:inline-flex;align-items:center;gap:6px;border-radius:12px}
-      .r{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:none;border-top:1px solid var(--divider-color);padding:10px 0;cursor:pointer}
+      .r{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:none;border-top:1px dashed var(--divider-color);padding:10px 0;cursor:pointer}
       .bx{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--divider-color);display:grid;place-items:center;--mdc-icon-size:18px}.bx.on{background:var(--primary-color);border-color:var(--primary-color);color:var(--text-primary-color,#fff)}
-      .t{display:flex;flex-direction:column}.t small{color:var(--secondary-text-color);font-size:12.5px}.r2{padding:8px 0;border-top:1px solid var(--divider-color);color:var(--secondary-text-color)}
+      .t{display:flex;flex-direction:column}.t small{color:var(--secondary-text-color);font-size:12.5px}.r2{padding:8px 0;border-top:1px dashed var(--divider-color);color:var(--secondary-text-color)}
       .ty{margin:0;color:var(--secondary-text-color);font-size:14px}.nt{margin:12px 0 0;color:var(--secondary-text-color);font-size:12px}.em{color:var(--secondary-text-color);margin:0 0 10px}
-      .edl{margin-top:12px}.pr{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--divider-color)}.pr>span:first-child{font-weight:500}</style>
+      .edl{margin-top:12px}.pr{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px dashed var(--divider-color)}.pr>span:first-child{font-weight:500}</style>
       <div class="k"><div class="kh"><ha-icon icon="mdi:bag-suitcase"></ha-icon><b>${T.title}</b></div>${body}</div>`;
     const R = this.shadowRoot;
     const add = R.querySelector('.add'); if (add) add.addEventListener('click', () => { const d = this._iso(new Date()), e = this._iso(new Date(Date.now() + 3 * 864e5)); this._mode = 'plan'; this._f = { start: d, start_slot: 'evening', end: e, end_slot: 'morning', active_classes: [], plan: true }; this._draw(); });

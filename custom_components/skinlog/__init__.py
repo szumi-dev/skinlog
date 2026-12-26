@@ -50,7 +50,7 @@ SET_PRODUCT_SCHEMA = vol.Schema(
         vol.Optional("age_unknown", default=False): cv.boolean,
         vol.Optional("slots"): vol.All(cv.ensure_list, [vol.In(SLOTS)]),
         vol.Optional("classes", default=[]): vol.All(cv.ensure_list, [vol.In(CLASSES)]),
-        vol.Optional("wait_minutes", default=0): vol.All(vol.Coerce(int), vol.Range(min=0, max=120)),
+        vol.Optional("wait_minutes", default=None): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(min=0, max=120))),
     }
 )
 CFG = {vol.Required("config_entry_id"): cv.string}
@@ -92,7 +92,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         [StaticPathConfig(URL_BASE, str(Path(__file__).parent / "frontend"), cache_headers=False)]
     )
     if "frontend" in hass.config.components:
-        for js in ("skinlog-card.js", "skinlog-routine-card.js", "skinlog-guide-card.js", "skinlog-trip-card.js", "skinlog-settings-card.js", "skinlog-profile-card.js", "skinlog-dashboard-card.js"):
+        for js in ("skinlog-card.js", "skinlog-routine-card.js", "skinlog-guide-card.js", "skinlog-trip-card.js", "skinlog-settings-card.js", "skinlog-profile-card.js", "skinlog-history-card.js", "skinlog-dashboard-card.js"):
             add_extra_js_url(hass, f"{URL_BASE}/{js}?v={VERSION}")
 
     def _entry(call: ServiceCall) -> SkinlogConfigEntry:
@@ -176,7 +176,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         entry = _entry(call)
         pid = call.data["product_id"]
         product = entry.runtime_data.store.products.get(pid)
-        minutes = call.data.get("minutes") or (product or {}).get("wait_minutes") or 0
+        minutes = call.data.get("minutes") or (routine.effective_wait(product) if product else 0)
         if not product or minutes <= 0:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_wait_time")
         timers = entry.runtime_data.timers

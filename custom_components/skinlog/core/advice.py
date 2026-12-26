@@ -76,3 +76,34 @@ def suggest(concerns: list[str], products: dict[str, dict[str, Any]], excluded: 
     """The first suggestion only, or None."""
     found = suggest_all(concerns, products, excluded, irritated)
     return found[0] if found else None
+
+
+def suggest_list(concerns: list[str], products: dict[str, dict[str, Any]], excluded: frozenset[str] = frozenset(),
+                 irritated: bool = False) -> list[dict[str, Any]]:
+    """Everything still missing, per concern in priority order: [{"kind", "key", "concern"}]. Same rules as suggest_all."""
+    if irritated:
+        return []
+    cats, classes = present(products)
+    chosen = [c for c in concerns if c in CONCERNS]
+    sensitive = "dry_sensitive" in chosen
+    plan = [(c, PRIORITY[c]) for c in chosen] or [(UNKNOWN, GENERAL)]
+    out: list[dict[str, Any]] = []
+    used: set[tuple[str, str]] = set()
+    for concern, steps in plan:
+        for kind, key in steps:
+            if kind == "class":
+                if key in excluded or key == HYDROQUINONE:
+                    continue
+                if sensitive and key in GENTLE_SKIP:
+                    key = GENTLE_ALT.get(key, "")
+                    if not key or key in classes or key in excluded:
+                        continue
+                if key in classes:
+                    continue
+            elif key in cats:
+                continue
+            if (kind, key) in used:
+                continue
+            used.add((kind, key))
+            out.append({"kind": kind, "key": key, "concern": concern})
+    return out

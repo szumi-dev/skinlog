@@ -20,6 +20,21 @@ TEMPLATES: dict[str, list[str]] = {
 FEELINGS = ("calm", "tight", "burning", "flaking", "itchy", "new_pimples", "oily")
 IRRITATED_FEELINGS = frozenset({"burning", "flaking", "itchy"})
 
+# Default wait (minutes) after a product, by its strongest active class. Used when the product has no own value (None).
+DEFAULT_WAIT = {
+    "exfoliating_acid": 10, "retinoid": 20, "vitamin_c": 15, "hydroquinone": 10,
+    "azelaic_acid": 5, "benzoyl_peroxide": 5, "sulfur": 5, "brightening": 5, "bakuchiol": 5,
+}
+
+
+def effective_wait(p: dict[str, Any]) -> int:
+    """The product's own wait time; None (not set) means: automatic from its active classes. 0 means: no wait."""
+    own = p.get("wait_minutes")
+    if own is not None:
+        return int(own)
+    return max((DEFAULT_WAIT.get(c, 0) for c in (p.get("classes") or [])), default=0)
+
+
 CATEGORY_ORDER = {
     MORNING: ("cleanser", "toner", "serum", "moisturizer", "sunscreen"),
     EVENING: ("cleanser", "toner", "serum", "moisturizer"),
@@ -113,7 +128,7 @@ def build_routine(products: dict[str, dict[str, Any]], slot: str, evening_type: 
             continue  # at most one product per strong active class
         taken |= strong
         warn = ["expired"] if p.get("state") == "expired" else []
-        steps.append(Step(pid, p.get("name", pid), p.get("category", "other"), int(p.get("wait_minutes") or 0), warn))
+        steps.append(Step(pid, p.get("name", pid), p.get("category", "other"), effective_wait(p), warn))
     warnings: list[dict[str, Any]] = list(skipped)
     if slot == EVENING:
         used = [_classes(products[s.product_id]) for s in steps]

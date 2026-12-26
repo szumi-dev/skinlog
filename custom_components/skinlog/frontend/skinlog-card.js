@@ -3,12 +3,12 @@
 const SLT = {
   de: { title: 'Produkte', expired: 'abgelaufen', soon: 'bald', ok: 'ok', none: 'keine Angabe', unknown: 'Alter unbekannt', left: d => `noch ${d} ${d === 1 ? 'Tag' : 'Tage'}`, ago: d => `seit ${-d} ${-d === 1 ? 'Tag' : 'Tagen'}`,
     opened: 'Geöffnet', today: 'Heute', agoM: n => n >= 12 && n % 12 === 0 ? `vor ${n / 12} ${n === 12 ? 'Jahr' : 'Jahren'}` : n === 18 ? 'vor 1,5 Jahren' : `vor ${n} ${n === 1 ? 'Monat' : 'Monaten'}`, dk: "Weiß ich nicht", date: 'Datum', pao: 'Haltbarkeit nach dem Öffnen', other: 'Anderer Wert (Monate)', mo: n => `${n} Mon.`, bb: 'Mindesthaltbarkeit (optional)',
-    save: 'Speichern', del: 'Löschen', close: 'Schließen', empty: 'Noch keine Produkte. Tippe auf „Produkt hinzufügen“.', add: 'Produkt hinzufügen', name: 'Name', cat: 'Art', find: 'Produkt suchen (Barcode oder Name)', scan: 'Foto vom Strichcode', noCode: 'Strichcode nicht erkannt. Näher ran, mehr Licht.', reading: 'Lese Strichcode ...', go: 'Suchen', searching: 'Suche läuft ...', nores: 'Nichts gefunden. Du kannst das Produkt selbst eintragen.', fail: 'Suche nicht erreichbar.', sug: 'Vorschlag aus Open Beauty Facts. Tippe die passenden Wirkstoffe an.', noing: 'Keine Zutaten gefunden. Bitte Wirkstoffe selbst wählen.', sugNote: 'Gestrichelt = Vorschlag', slots: 'Verwendet in der', morning: 'Morgenroutine', evening: 'Abendroutine', actives: 'Wirkstoffe (falls enthalten)', wait: 'Einwirkzeit', waitNone: 'Keine', waitM: n => `${n} Min.`,
+    save: 'Speichern', del: 'Löschen', close: 'Schließen', empty: 'Noch keine Produkte. Tippe auf „Produkt hinzufügen“.', add: 'Produkt hinzufügen', name: 'Name', cat: 'Art', find: 'Produkt suchen (Barcode oder Name)', scan: 'Foto vom Strichcode', noCode: 'Strichcode nicht erkannt. Näher ran, mehr Licht.', reading: 'Lese Strichcode ...', go: 'Suchen', searching: 'Suche läuft ...', nores: 'Nichts gefunden. Du kannst das Produkt selbst eintragen.', fail: 'Suche nicht erreichbar.', sug: 'Vorschlag aus Open Beauty Facts. Tippe die passenden Wirkstoffe an.', noing: 'Keine Zutaten gefunden. Bitte Wirkstoffe selbst wählen.', sugNote: 'Gestrichelt = Vorschlag', slots: 'Verwendet in der', morning: 'Morgenroutine', evening: 'Abendroutine', actives: 'Wirkstoffe (falls enthalten)', wait: 'Einwirkzeit', waitAuto: 'Automatisch', waitNone: 'Keine', waitM: n => `${n} Min.`,
     classes: { exfoliating_acid: 'Peeling-Säure', retinoid: 'Retinoid', azelaic_acid: 'Azelainsäure', sulfur: 'Schwefel', vitamin_c: 'Vitamin C', benzoyl_peroxide: 'Benzoylperoxid', brightening: 'Aufhellend', hydroquinone: 'Hydrochinon', bakuchiol: 'Bakuchiol', care: 'Pflege' }, until: d => `bis ${d}`, note: 'Richtwerte. Ändern sich Geruch, Farbe oder Konsistenz, nicht mehr benutzen.', sum: (a, b) => `${a} abgelaufen · ${b} bald`, allgood: 'Alles im grünen Bereich',
     cats: { cleanser: 'Reinigung', toner: 'Toner', serum: 'Serum', moisturizer: 'Creme', sunscreen: 'Sonnenschutz', mask: 'Maske', extra: 'Extra', other: 'Sonstiges' } },
   en: { title: 'Products', expired: 'expired', soon: 'soon', ok: 'ok', none: 'not set', unknown: 'age unknown', left: d => `${d} ${d === 1 ? 'day' : 'days'} left`, ago: d => `${-d} ${-d === 1 ? 'day' : 'days'} ago`,
     opened: 'Opened', today: 'Today', agoM: n => n >= 12 && n % 12 === 0 ? `${n / 12} ${n === 12 ? 'year' : 'years'} ago` : n === 18 ? '1.5 years ago' : `${n} ${n === 1 ? 'month' : 'months'} ago`, dk: "Don't know", date: 'Date', pao: 'Period after opening', other: 'Other value (months)', mo: n => `${n} mo.`, bb: 'Best before (optional)',
-    save: 'Save', del: 'Delete', close: 'Close', empty: 'No products yet. Tap "Add product".', add: 'Add product', name: 'Name', cat: 'Type', find: 'Find product (barcode or name)', scan: 'Photo of the barcode', noCode: 'Barcode not recognised. Move closer, more light.', reading: 'Reading barcode ...', go: 'Search', searching: 'Searching ...', nores: 'Nothing found. You can enter the product yourself.', fail: 'Search not reachable.', sug: 'Suggestion from Open Beauty Facts. Tap the actives that fit.', noing: 'No ingredients found. Please pick the actives yourself.', sugNote: 'Dashed = suggestion', slots: 'Used in the', morning: 'Morning routine', evening: 'Evening routine', actives: 'Active ingredients (if any)', wait: 'Wait time', waitNone: 'None', waitM: n => `${n} min`,
+    save: 'Save', del: 'Delete', close: 'Close', empty: 'No products yet. Tap "Add product".', add: 'Add product', name: 'Name', cat: 'Type', find: 'Find product (barcode or name)', scan: 'Photo of the barcode', noCode: 'Barcode not recognised. Move closer, more light.', reading: 'Reading barcode ...', go: 'Search', searching: 'Searching ...', nores: 'Nothing found. You can enter the product yourself.', fail: 'Search not reachable.', sug: 'Suggestion from Open Beauty Facts. Tap the actives that fit.', noing: 'No ingredients found. Please pick the actives yourself.', sugNote: 'Dashed = suggestion', slots: 'Used in the', morning: 'Morning routine', evening: 'Evening routine', actives: 'Active ingredients (if any)', wait: 'Wait time', waitAuto: 'Automatic', waitNone: 'None', waitM: n => `${n} min`,
     classes: { exfoliating_acid: 'Exfoliating acid', retinoid: 'Retinoid', azelaic_acid: 'Azelaic acid', sulfur: 'Sulfur', vitamin_c: 'Vitamin C', benzoyl_peroxide: 'Benzoyl peroxide', brightening: 'Brightening', hydroquinone: 'Hydroquinone', bakuchiol: 'Bakuchiol', care: 'Care' }, until: d => `until ${d}`, note: 'Guidelines only. If smell, colour or texture change, stop using it.', sum: (a, b) => `${a} expired · ${b} soon`, allgood: 'All good',
     cats: { cleanser: 'Cleanser', toner: 'Toner', serum: 'Serum', moisturizer: 'Moisturizer', sunscreen: 'Sunscreen', mask: 'Mask', extra: 'Extra', other: 'Other' } },
 };
@@ -77,26 +77,27 @@ class SkinlogCard extends HTMLElement {
     const keys = Object.keys(P).sort((a, b) => (P[a].days ?? 99999) - (P[b].days ?? 99999));
     const ab = keys.filter(k => P[k].state === 'expired').length, ba = keys.filter(k => P[k].state === 'soon').length;
     const chip = (on, attr, label) => `<button type="button" class="c${on ? ' on' : ''}" ${attr}>${label}</button>`;
+    const bar = p => { const tot = (p.pao_months || 0) * 30.4; if (!(tot > 0) || !['expired', 'soon', 'ok'].includes(p.state)) return ''; const f = p.state === 'expired' ? 1 : Math.max(0.05, Math.min(1, (p.days || 0) / tot)); return `<span class="bar"><i style="width:${(f * 100).toFixed(0)}%;background:${col[p.state]}"></i></span>`; };
     const rows = keys.map(k => {
       const p = P[k], open = this._edit && this._edit.id === k;
-      return `<div class="z${open ? ' open' : ''}"><button type="button" class="r" data-k="${this._e(k)}"><span class="pt" style="background:${col[p.state] || col.none}"></span><span class="t"><b>${this._e(p.name)}</b><small>${this._e(sub(p))}${p.expires ? ' · ' + T.until(this._fmt(p.expires)) : ''}</small></span></button>${open ? this._form(T, chip, true) : ''}</div>`;
+      return `<div class="z${open ? ' open' : ''}"><button type="button" class="r" data-k="${this._e(k)}"><span class="pt" style="background:${col[p.state] || col.none}"></span><span class="t"><b>${this._e(p.name)}</b><small>${this._e(sub(p))}${p.expires ? ' · ' + T.until(this._fmt(p.expires)) : ''}</small>${bar(p)}</span></button>${open ? this._form(T, chip, true) : ''}</div>`;
     }).join('');
     const adding = this._edit && this._edit.id === null;
     this.shadowRoot.innerHTML = `<style>
-      :host{display:block}.k{background:var(--card-background-color);border-radius:var(--ha-card-border-radius,16px);padding:16px 18px;box-shadow:var(--ha-card-box-shadow,none);border:1px solid var(--divider-color);color:var(--primary-text-color)}
-      .kh{display:flex;align-items:center;gap:10px}.kh ha-icon{color:var(--primary-color)}.kh b{font-size:18px}.sum{color:var(--secondary-text-color);font-size:14px;margin:4px 0 12px}
-      .l{display:grid;gap:8px}.z{border:1px solid var(--divider-color);border-radius:14px;overflow:hidden}
+      :host{display:block}.k{background:var(--card-background-color);border-radius:max(var(--ha-card-border-radius,16px),26px);padding:20px;border:0;box-shadow:var(--ha-card-box-shadow,0 6px 20px rgba(0,0,0,.1));color:var(--primary-text-color)}
+      .kh{display:flex;align-items:center;gap:10px}.kh ha-icon{color:var(--primary-color);flex:none;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--primary-color) 14%,transparent);display:flex;align-items:center;justify-content:center;--mdc-icon-size:22px}.kh b{font-size:20px;font-weight:600}.sum{color:var(--secondary-text-color);font-size:14px;margin:4px 0 12px}
+      .l{display:grid;gap:8px}.z{background:var(--secondary-background-color);border-radius:20px;overflow:hidden}
       .r{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:none;padding:12px 14px;cursor:pointer}
-      .pt{flex:none;width:12px;height:12px;border-radius:50%}.t{display:flex;flex-direction:column;min-width:0}.t small{color:var(--secondary-text-color);font-size:12.5px}
+      .pt{flex:none;width:12px;height:12px;border-radius:50%}.t{display:flex;flex-direction:column;min-width:0;flex:1}.bar{display:block;height:6px;border-radius:99px;background:var(--divider-color);margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px}.t small{color:var(--secondary-text-color);font-size:12.5px}
       .ed{padding:2px 14px 14px;display:grid;gap:8px}.ed small{color:var(--secondary-text-color);font-size:11px;letter-spacing:.05em;text-transform:uppercase;margin-top:4px}
-      .ch{display:flex;flex-wrap:wrap;gap:6px}.c{font:inherit;font-size:13px;color:inherit;border:1px solid var(--divider-color);background:none;border-radius:999px;padding:6px 12px;cursor:pointer}
+      .ch{display:flex;flex-wrap:wrap;gap:6px}.c{font:inherit;font-size:13px;color:inherit;border:0;background:var(--secondary-background-color);border-radius:999px;padding:6px 12px;cursor:pointer}
       .c.on{background:var(--primary-color);border-color:var(--primary-color);color:var(--text-primary-color,#fff)}
       .dt{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--secondary-text-color)}
       input{font:inherit;font-size:14px;color:var(--primary-text-color);background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:10px;padding:6px 10px}input.nm{width:100%;box-sizing:border-box}input.qs{flex:1;min-width:0}.c.sc{padding:5px 10px;--mdc-icon-size:22px;display:inline-flex;align-items:center}.c.sc ha-icon{display:flex}
       .ak{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}.ak button,.add{font:inherit;font-size:14px;border-radius:12px;padding:8px 16px;cursor:pointer;border:1px solid var(--divider-color);background:none;color:inherit}
       .ak .sv{background:var(--primary-color);border-color:var(--primary-color);color:var(--text-primary-color,#fff)}.ak .dl{color:var(--error-color,#db4437)}
       .hit{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:1px solid var(--divider-color);border-radius:12px;padding:8px 12px;cursor:pointer}.c.sg{border-style:dashed;border-color:var(--primary-color)}.hn{width:100%;font-size:12.5px;color:var(--secondary-text-color)}.add{margin-top:10px;display:inline-flex;align-items:center;gap:6px}.nt{margin-top:12px;color:var(--secondary-text-color);font-size:12px}.em{color:var(--secondary-text-color);font-size:14px;margin:0 0 12px}
-      .na{border:1px solid var(--divider-color);border-radius:14px;margin-top:8px}</style>
+      .dd{font:inherit;font-size:14px;color:var(--primary-text-color);background:var(--secondary-background-color);border:0;border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}.z .dd,.na .dd{background:var(--card-background-color)}.dd2{background:var(--card-background-color);border-radius:12px;padding:0 12px}.dd2 summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;font-size:14px;cursor:pointer;list-style:none}.dd2 summary::-webkit-details-marker{display:none}.dd2 summary::after{content:'';flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-3px 2px 0 0;opacity:.6}.dd2[open] summary::after{transform:rotate(-135deg);margin:3px 2px 0 0}.dd2 .ch{padding:0 0 12px}.dd2 .c{background:var(--secondary-background-color)}.na{border:1px solid var(--divider-color);border-radius:14px;margin-top:8px}</style>
       <div class="k"><div class="kh"><ha-icon icon="mdi:timer-sand"></ha-icon><b>${T.title}</b></div>
       ${keys.length ? `<div class="sum">${ab + ba ? T.sum(ab, ba) : T.allgood}</div>` : `<p class="em">${T.empty}</p>`}
       <div class="l">${rows}</div>
@@ -106,18 +107,25 @@ class SkinlogCard extends HTMLElement {
   }
   _form(T, chip, existing) {
     const s = this._edit, today = this._iso(new Date());
-    const g = chip(s.opened === today, `data-g="${today}"`, T.today) + SL_AGO.map(n => { const v = this._ago(n); return chip(s.opened === v, `data-g="${v}"`, T.agoM(n)); }).join('') + chip(s.unknown, 'data-u="1"', T.dk);
-    const p = SL_PAO.map(n => chip(Number(s.pao) === n, `data-p="${n}"`, T.mo(n))).join('');
-    const sl = ['morning', 'evening'].map(x => chip(s.slots.includes(x), `data-s="${x}"`, T[x])).join('');
-    const cl = SL_CLASSES.map(x => { const sg = (s.suggest || []).includes(x) && !s.classes.includes(x); return `<button type="button" class="c${s.classes.includes(x) ? ' on' : ''}${sg ? ' sg' : ''}" data-k="${x}">${T.classes[x]}</button>`; }).join('') + (s.hint ? `<div class="hn">${s.hint === 'none' ? T.noing : T.sug + ' ' + T.sugNote}</div>` : '');
-    const wt = SL_WAIT.map(n => chip(Number(s.wait) === n, `data-w="${n}"`, n ? T.waitM(n) : T.waitNone)).join('');
-    const cats = SL_CATS.map(c => chip(s.category === c, `data-c="${c}"`, T.cats[c])).join('');
+    const opt = (v, label, on) => `<option value="${this._e(v)}"${on ? ' selected' : ''}>${this._e(label)}</option>`;
+    const sel = (cls, opts) => `<select class="dd ${cls}">${opts.join('')}</select>`;
+    const agoVals = SL_AGO.map(n => this._ago(n));
+    const custom = s.opened && s.opened !== today && !agoVals.includes(s.opened) ? [opt(s.opened, this._fmt(s.opened), true)] : [];
+    const g = sel('ddg', [opt('', '–', !s.unknown && !s.opened), opt(today, T.today, !s.unknown && s.opened === today)]
+      .concat(SL_AGO.map((n, i) => opt(agoVals[i], T.agoM(n), !s.unknown && s.opened === agoVals[i])), custom, [opt('unknown', T.dk, s.unknown)]));
+    const p = sel('ddp', [opt('', '–', !s.pao)].concat(SL_PAO.map(n => opt(String(n), T.mo(n), Number(s.pao) === n))));
+    const labs = (arr, f) => arr.map(f).join(', ') || '–';
+    const o = s.open || {};
+    const sl = `<details class="dd2" data-o="s"${o.s ? ' open' : ''}><summary>${this._e(labs(s.slots, x => T[x]))}</summary><div class="ch">${['morning', 'evening'].map(x => chip(s.slots.includes(x), `data-s="${x}"`, T[x])).join('')}</div></details>`;
+    const cl = `<details class="dd2" data-o="k"${o.k ? ' open' : ''}><summary>${this._e(labs(s.classes, x => T.classes[x]))}</summary><div class="ch">${SL_CLASSES.map(x => { const sg = (s.suggest || []).includes(x) && !s.classes.includes(x); return `<button type="button" class="c${s.classes.includes(x) ? ' on' : ''}${sg ? ' sg' : ''}" data-k="${x}">${T.classes[x]}</button>`; }).join('')}</div></details>` + (s.hint ? `<div class="hn">${s.hint === 'none' ? T.noing : T.sug + ' ' + T.sugNote}</div>` : '');
+    const wt = sel('ddw', [opt('auto', T.waitAuto, s.wait == null)].concat(SL_WAIT.map(n => opt(String(n), n ? T.waitM(n) : T.waitNone, s.wait != null && Number(s.wait) === n))));
+    const cats = sel('ddc', SL_CATS.map(c => opt(c, T.cats[c], s.category === c)));
     const search = existing ? '' : `<small>${T.find}</small><div class="ch"><input class="qs" type="text" value="${this._e(s.q || '')}" maxlength="80" placeholder="3337875597197"><button type="button" class="c sc" aria-label="${T.scan}" title="${T.scan}"><ha-icon icon="mdi:barcode-scan"></ha-icon></button><button type="button" class="c go">${T.go}</button></div>${s.scanErr ? `<div class="hn">${T.noCode}</div>` : ''}${s.busy ? `<div class="hn">${T.searching}</div>` : ''}${s.err ? `<div class="hn">${T.fail}</div>` : ''}${s.results && !s.results.length ? `<div class="hn">${T.nores}</div>` : ''}${(s.results || []).map((r, i) => `<button type="button" class="hit" data-hit="${i}"><span class="t"><b>${this._e(r.name)}</b><small>${this._e([r.brand, r.barcode].filter(Boolean).join(' · '))}</small></span></button>`).join('')}`;
     return `<div class="ed">${search}<small>${T.name}</small><input class="nm" type="text" value="${this._e(s.name)}" maxlength="60">
-      <small>${T.cat}</small><div class="ch">${cats}</div>
-      <small>${T.slots}</small><div class="ch">${sl}</div><small>${T.actives}</small><div class="ch">${cl}</div><small>${T.wait}</small><div class="ch">${wt}</div>
-      <small>${T.opened}</small><div class="ch">${g}</div><label class="dt"><span>${T.date}</span><input type="date" class="dg" value="${this._e(s.opened)}"></label>
-      <small>${T.pao}</small><div class="ch">${p}</div><label class="dt"><span>${T.other}</span><input type="number" class="dp" min="1" max="120" inputmode="numeric" value="${SL_PAO.includes(Number(s.pao)) || !s.pao ? '' : this._e(s.pao)}"></label>
+      <small>${T.cat}</small>${cats}
+      <small>${T.slots}</small>${sl}<small>${T.actives}</small>${cl}<small>${T.wait}</small>${wt}
+      <small>${T.opened}</small>${g}
+      <small>${T.pao}</small>${p}<label class="dt"><span>${T.other}</span><input type="number" class="dp" min="1" max="120" inputmode="numeric" value="${SL_PAO.includes(Number(s.pao)) || !s.pao ? '' : this._e(s.pao)}"></label>
       <small>${T.bb}</small><label class="dt"><input type="date" class="dm" value="${this._e(s.best_before)}"></label>
       <div class="ak"><button type="button" class="sv">${T.save}</button>${existing ? `<button type="button" class="dl">${T.del}</button>` : ''}<button type="button" class="zu">${T.close}</button></div></div>`;
   }
@@ -125,10 +133,10 @@ class SkinlogCard extends HTMLElement {
     const R = this.shadowRoot, s = () => this._edit, again = () => this._draw();
     R.querySelectorAll('.r').forEach(b => b.addEventListener('click', () => {
       const k = b.dataset.k;
-      if (s() && s().id === k) this._edit = null; else { const p = P[k]; this._edit = { id: k, name: p.name, category: p.category || 'other', opened: p.opened || '', pao: p.pao_months || 0, best_before: p.best_before || '', unknown: !!p.age_unknown, slots: p.slots || SL_SLOT_DEFAULT[p.category || 'other'] || [], classes: p.classes || [], wait: p.wait_minutes || 0 }; }
+      if (s() && s().id === k) this._edit = null; else { const p = P[k]; this._edit = { id: k, name: p.name, category: p.category || 'other', opened: p.opened || '', pao: p.pao_months || 0, best_before: p.best_before || '', unknown: !!p.age_unknown, slots: p.slots || SL_SLOT_DEFAULT[p.category || 'other'] || [], classes: p.classes || [], wait: p.wait_minutes == null ? null : p.wait_minutes }; }
       again();
     }));
-    const add = R.querySelector('.add'); if (add) add.addEventListener('click', () => { this._edit = { id: null, name: '', category: 'other', opened: '', pao: 0, best_before: '', unknown: false, slots: [], classes: [], wait: 0 }; again(); });
+    const add = R.querySelector('.add'); if (add) add.addEventListener('click', () => { this._edit = { id: null, name: '', category: 'other', opened: '', pao: 0, best_before: '', unknown: false, slots: [], classes: [], wait: null }; again(); });
     if (!s()) return;
     const qs = R.querySelector('.qs'); const run = async () => {
       const q = (s().q || '').trim(); if (q.length < 2) return; s().busy = true; s().err = false; s().results = null; again();
@@ -144,20 +152,19 @@ class SkinlogCard extends HTMLElement {
       s().suggest = r.classes; s().classes = []; s().hint = r.has_ingredients ? 'sug' : 'none'; s().results = null; again();
     }));
     const nm = R.querySelector('.nm'); if (nm) nm.addEventListener('input', () => { s().name = nm.value; });
-    R.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { s().category = b.dataset.c; s().slots = [...(SL_SLOT_DEFAULT[b.dataset.c] || [])]; again(); }));
+    const ddc = R.querySelector('.ddc'); if (ddc) ddc.addEventListener('change', () => { s().category = ddc.value; s().slots = [...(SL_SLOT_DEFAULT[ddc.value] || [])]; again(); });
+    R.querySelectorAll('details[data-o]').forEach(d => d.addEventListener('toggle', () => { s().open = { ...(s().open || {}), [d.dataset.o]: d.open }; }));
     const tog = (arr, v) => arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v];
     R.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => { s().slots = tog(s().slots, b.dataset.s); again(); }));
     R.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { s().classes = tog(s().classes, b.dataset.k); again(); }));
-    R.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { s().wait = Number(b.dataset.w); again(); }));
-    R.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { s().opened = b.dataset.g; s().unknown = false; again(); }));
-    R.querySelectorAll('[data-u]').forEach(b => b.addEventListener('click', () => { s().unknown = !s().unknown; if (s().unknown) s().opened = ''; again(); }));
-    R.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { s().pao = Number(b.dataset.p); again(); }));
-    const dg = R.querySelector('.dg'); if (dg) dg.addEventListener('change', () => { s().opened = dg.value; if (dg.value) s().unknown = false; again(); });
-    const dp = R.querySelector('.dp'); if (dp) dp.addEventListener('change', () => { const n = parseInt(dp.value, 10); s().pao = n > 0 ? Math.min(n, 120) : 0; again(); });
+    const ddw = R.querySelector('.ddw'); if (ddw) ddw.addEventListener('change', () => { s().wait = ddw.value === 'auto' ? null : Number(ddw.value); again(); });
+    const ddg = R.querySelector('.ddg'); if (ddg) ddg.addEventListener('change', () => { if (ddg.value === 'unknown') { s().unknown = true; s().opened = ''; } else { s().unknown = false; s().opened = ddg.value; } again(); });
+        const ddp = R.querySelector('.ddp'); if (ddp) ddp.addEventListener('change', () => { s().pao = ddp.value ? Number(ddp.value) : 0; again(); });
+        const dp = R.querySelector('.dp'); if (dp) dp.addEventListener('change', () => { const n = parseInt(dp.value, 10); s().pao = n > 0 ? Math.min(n, 120) : 0; again(); });
     const dm = R.querySelector('.dm'); if (dm) dm.addEventListener('change', () => { s().best_before = dm.value; again(); });
     const sv = R.querySelector('.sv'); if (sv) sv.addEventListener('click', () => {
       const e = s(); const name = (e.name || '').trim(); if (!name) { nm && nm.focus(); return; }
-      const d = { product_id: e.id || this._slug(name), name, category: e.category, pao_months: e.pao || 0, age_unknown: !!e.unknown, slots: e.slots, classes: e.classes, wait_minutes: e.wait || 0 };
+      const d = { product_id: e.id || this._slug(name), name, category: e.category, pao_months: e.pao || 0, age_unknown: !!e.unknown, slots: e.slots, classes: e.classes, wait_minutes: e.wait == null ? null : e.wait };
       if (e.opened) d.opened = e.opened; if (e.best_before) d.best_before = e.best_before;
       this._call('set_product', d); this._edit = null; again();
     });

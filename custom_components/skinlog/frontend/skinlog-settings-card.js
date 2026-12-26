@@ -32,10 +32,10 @@ class SkinlogSettingsCard extends HTMLElement {
     const T = this._T(), a = ((this._h.states[this._c.entity]) || { attributes: {} }).attributes, seq = this._seq || [], excl = a.excluded_classes || [];
     const chip = (on, attr, label) => `<button type="button" class="c${on ? ' on' : ''}" ${attr}>${label}</button>`;
     this.shadowRoot.innerHTML = `<style>
-      :host{display:block}.k{background:var(--card-background-color);border-radius:var(--ha-card-border-radius,16px);padding:16px 18px;border:1px solid var(--divider-color);box-shadow:var(--ha-card-box-shadow,none);color:var(--primary-text-color)}
-      .kh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.kh ha-icon{color:var(--primary-color)}.kh b{font-size:18px}
+      :host{display:block}.k{background:var(--card-background-color);border-radius:max(var(--ha-card-border-radius,16px),26px);padding:20px;border:0;box-shadow:var(--ha-card-box-shadow,0 6px 20px rgba(0,0,0,.1));color:var(--primary-text-color)}
+      .kh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.kh ha-icon{color:var(--primary-color);flex:none;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--primary-color) 14%,transparent);display:flex;align-items:center;justify-content:center;--mdc-icon-size:22px}.kh b{font-size:20px;font-weight:600}
       h4{margin:14px 0 8px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--secondary-text-color);font-weight:500}.ch{display:flex;flex-wrap:wrap;gap:6px}
-      .c,.ak button{font:inherit;font-size:14px;color:inherit;border:1px solid var(--divider-color);background:none;border-radius:999px;padding:7px 14px;cursor:pointer}.c.on,.ak .ap{background:var(--primary-color);border-color:var(--primary-color);color:var(--text-primary-color,#fff)}
+      .c,.ak button{font:inherit;font-size:14px;color:inherit;border:0;background:var(--secondary-background-color);border-radius:999px;padding:7px 14px;cursor:pointer}.c.on,.ak .ap{background:var(--primary-color);border-color:var(--primary-color);color:var(--text-primary-color,#fff)}
       .q{font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--divider-color);color:var(--secondary-text-color)}.q.cur{background:var(--primary-color);color:var(--text-primary-color,#fff);border-color:var(--primary-color)}
       .ak{display:flex;gap:8px;margin-top:10px}.hn{margin-top:8px;font-size:12.5px;color:var(--secondary-text-color)}.tpl small{display:block;font-size:11px;opacity:.75}</style>
       <div class="k"><div class="kh"><ha-icon icon="mdi:cog-outline"></ha-icon><b>${T.title}</b></div>

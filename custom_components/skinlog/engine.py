@@ -64,6 +64,27 @@ def trip_state(store: SkinlogStore, now: datetime) -> dict[str, Any]:
             "sequence": trips.travel_sequence(classes, plan), "position": int(t.get("position", 0))}
 
 
+def history_log(store: SkinlogStore, today: Any, days: int = 92) -> dict[str, Any]:
+    """Compact log for the history card: per day morning done, evening type, last skin feelings and note."""
+    cutoff = (today - timedelta(days=days)).isoformat()
+    per: dict[str, dict[str, Any]] = {}
+    for h in store.history:
+        d = h.get("date")
+        if not d or d < cutoff:
+            continue
+        e = per.setdefault(d, {})
+        if h.get("slot") == routine.MORNING:
+            e["m"] = 1
+        else:
+            e["e"] = h.get("evening_type") or routine.REST
+    feel: dict[str, Any] = {}
+    for f in store.feelings:
+        d = f.get("date")
+        if d and d >= cutoff:
+            feel[d] = {"f": list(f.get("feelings") or []), "n": str(f.get("note") or "")[:120]}
+    return {"days": per, "feelings": feel}
+
+
 def snapshot(store: SkinlogStore, now: datetime) -> dict[str, Any]:
     today = now.date()
     products = evaluate_products(store, today)
@@ -90,11 +111,11 @@ def snapshot(store: SkinlogStore, now: datetime) -> dict[str, Any]:
 
     concerns = list(store.profile.get("concerns") or [advice.UNKNOWN])
     return {
-        "concerns": concerns, "advice": advice.suggest_all(concerns, products_all, excluded, irritated),
+        "concerns": concerns, "advice": advice.suggest_all(concerns, products_all, excluded, irritated), "advice_list": advice.suggest_list(concerns, products_all, excluded, irritated),
         "evening_type": etype, "next_type": routine.next_type(seq, pos, excluded), "sequence": seq, "position": pos,
         "irritated": irritated, "feelings": feel.get("feelings", []) if feel else [],
         "excluded_classes": sorted(excluded),
         "morning": dump(morning), "evening": dump(evening),
         "traveling": travelling,
-        "done_morning": routine.MORNING in done, "done_evening": routine.EVENING in done,
+        "log": history_log(store, today), "done_morning": routine.MORNING in done, "done_evening": routine.EVENING in done,
     }

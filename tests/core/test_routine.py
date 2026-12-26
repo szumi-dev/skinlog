@@ -58,3 +58,11 @@ def test_two_actives_of_same_class_only_one():
 def test_expired_flag():
     p = {**P, "wash": {**P["wash"], "state": "expired"}}
     assert r.build_routine(p, "morning").steps[0].warnings == ["expired"]
+
+
+def test_effective_wait_auto_own_and_none():
+    assert r.effective_wait({"classes": ["retinoid"]}) == 20  # not set: automatic from the active class
+    assert r.effective_wait({"classes": ["retinoid", "exfoliating_acid"], "wait_minutes": None}) == 20  # strongest wins
+    assert r.effective_wait({"classes": ["retinoid"], "wait_minutes": 0}) == 0  # explicit: no wait
+    assert r.effective_wait({"classes": ["retinoid"], "wait_minutes": 5}) == 5  # own value wins
+    assert r.effective_wait({"classes": ["care"]}) == 0 and r.effective_wait({}) == 0

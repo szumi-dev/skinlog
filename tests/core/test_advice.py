@@ -43,3 +43,12 @@ def test_one_suggestion_per_concern_without_duplicates():
     both = a.suggest_all(["pigmentation", "aging"], {"w": P["w"], "c": P["c"]})
     assert [o["key"] for o in both] == ["sunscreen", "retinoid"]  # sunscreen is not repeated for aging
     assert a.suggest_all(["acne"], P, irritated=True) == []
+
+
+def test_suggest_list_gives_all_missing_in_priority_order():
+    from custom_components.skinlog.core import advice as a
+    out = a.suggest_list(["aging"], {})
+    assert [(x["kind"], x["key"]) for x in out] == [("category", "sunscreen"), ("class", "retinoid"), ("class", "vitamin_c"), ("class", "care")]
+    assert a.suggest_list(["aging"], {}, irritated=True) == []
+    have = {"s": {"category": "sunscreen", "classes": [], "state": "ok"}}
+    assert [x["key"] for x in a.suggest_list(["aging"], have)] == ["retinoid", "vitamin_c", "care"]
