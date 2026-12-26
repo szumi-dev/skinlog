@@ -5,16 +5,32 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.core import callback
 from homeassistant.helpers.selector import SelectSelector, SelectSelectorConfig
 
 from .const import DOMAIN
 from .core.advice import CONCERNS, UNKNOWN
 
 
+class SkinlogOptionsFlow(OptionsFlow):
+    """Options: show Skinlog in the sidebar (on by default)."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+        current = self.config_entry.options.get("sidebar", True)
+        return self.async_show_form(step_id="init", data_schema=vol.Schema({vol.Required("sidebar", default=current): bool}))
+
+
 class SkinlogConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
     _name: str = ""
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> SkinlogOptionsFlow:
+        return SkinlogOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:

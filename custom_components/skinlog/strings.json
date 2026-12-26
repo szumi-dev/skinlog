@@ -384,5 +384,15 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sidebar",
+        "data": {
+          "sidebar": "Show Skinlog in the sidebar"
+        }
+      }
+    }
   }
 }

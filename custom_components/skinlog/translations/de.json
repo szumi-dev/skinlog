@@ -384,5 +384,15 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Seitenleiste",
+        "data": {
+          "sidebar": "Skinlog in der Seitenleiste zeigen"
+        }
+      }
+    }
   }
 }

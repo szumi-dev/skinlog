@@ -95,6 +95,33 @@ def _file_tag(path: Path) -> str:
         return "0"
 
 
+PANEL = "skinlog"
+
+
+async def _sync_panel(hass: HomeAssistant) -> None:
+    """Sidebar entry with all cards: on while at least one profile wants it (option, default on)."""
+    if "frontend" not in hass.config.components:
+        return
+    from homeassistant.components import frontend, panel_custom
+    from homeassistant.setup import async_setup_component
+
+    want = any(e.options.get("sidebar", True) for e in hass.config_entries.async_entries(DOMAIN) if e.state.value in ("loaded", "setup_in_progress"))
+    have = PANEL in hass.data.get("frontend_panels", {})
+    if want and not have:
+        if not await async_setup_component(hass, "panel_custom", {}):
+            return
+        tag = await hass.async_add_executor_job(_file_tag, Path(__file__).parent / "frontend" / "skinlog-panel.js")
+        await panel_custom.async_register_panel(
+            hass, PANEL, "skinlog-panel", module_url=f"{URL_BASE}/skinlog-panel.js?v={VERSION}-{tag}",
+            sidebar_title="Skinlog", sidebar_icon="mdi:face-woman-shimmer-outline", require_admin=False, config={})
+    elif have and not want:
+        frontend.async_remove_panel(hass, PANEL)
+
+
+async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    await _sync_panel(hass)
+
+
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the bundled card and the services (once for the whole domain)."""
     await hass.http.async_register_static_paths(
@@ -303,6 +330,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SkinlogConfigEntry) -> b
         await store.async_save()
     entry.runtime_data = SkinlogData(store=store)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(entry.add_update_listener(_options_updated))
+    await _sync_panel(hass)
     return True
 
 
@@ -310,7 +339,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: SkinlogConfigEntry) -> 
     for t in entry.runtime_data.timers.values():
         t["cancel"]()
     entry.runtime_data.timers.clear()
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    await _sync_panel(hass)
+    return ok
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: SkinlogConfigEntry) -> None:

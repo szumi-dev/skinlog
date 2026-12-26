@@ -26,7 +26,9 @@ A skincare tracker for Home Assistant: products and shelf life, evening rhythm, 
 3. Go to **Settings > Devices & services > Add integration > Skinlog** and enter a profile name. Add one entry per person.
 
 ## Use
-Add the all-in-one card to a dashboard:
+Skinlog adds a **Skinlog** entry to the sidebar with all cards on one page, no dashboard needed. To hide it, open the integration, choose **Configure** and switch off **Show Skinlog in the sidebar**.
+
+Or add the all-in-one card to a dashboard of your own:
 
 ```yaml
 type: custom:skinlog-dashboard-card
