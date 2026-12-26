@@ -1,6 +1,7 @@
 """Skinlog: skincare products, shelf life, routine and travel planner for Home Assistant."""
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
@@ -86,14 +87,26 @@ def _iso(value: date | None) -> str:
     return value.isoformat() if value else ""
 
 
+def _file_tag(path: Path) -> str:
+    """Short content hash of a file, empty if it cannot be read."""
+    try:
+        return hashlib.sha1(path.read_bytes()).hexdigest()[:8]
+    except OSError:
+        return "0"
+
+
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the bundled card and the services (once for the whole domain)."""
     await hass.http.async_register_static_paths(
         [StaticPathConfig(URL_BASE, str(Path(__file__).parent / "frontend"), cache_headers=False)]
     )
     if "frontend" in hass.config.components:
-        for js in ("skinlog-card.js", "skinlog-routine-card.js", "skinlog-guide-card.js", "skinlog-trip-card.js", "skinlog-settings-card.js", "skinlog-profile-card.js", "skinlog-history-card.js", "skinlog-dashboard-card.js"):
-            add_extra_js_url(hass, f"{URL_BASE}/{js}?v={VERSION}")
+        cards = ("skinlog-card.js", "skinlog-routine-card.js", "skinlog-guide-card.js", "skinlog-trip-card.js", "skinlog-settings-card.js", "skinlog-profile-card.js", "skinlog-history-card.js", "skinlog-dashboard-card.js")
+        folder = Path(__file__).parent / "frontend"
+        # The address carries a hash of the file, so browsers load a changed card right away (no hard reload needed).
+        tags = await hass.async_add_executor_job(lambda: {js: _file_tag(folder / js) for js in cards})
+        for js in cards:
+            add_extra_js_url(hass, f"{URL_BASE}/{js}?v={VERSION}-{tags[js]}")
 
     def _entry(call: ServiceCall) -> SkinlogConfigEntry:
         entry = hass.config_entries.async_get_entry(call.data["config_entry_id"])
